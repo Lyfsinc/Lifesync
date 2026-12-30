@@ -1,4 +1,4 @@
-export const version = "61.0.0";
+export const version = "61.1.0";
 export type Entry = Record<string, number | string>;
 export type Log = Record<string, Entry>;
 export type Profile = {

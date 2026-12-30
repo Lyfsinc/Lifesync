@@ -78,6 +78,12 @@ export function Recovery() {
         ) : (
           step !== "done" && (
             <form className="stack" onSubmit={submit}>
+              {!reset && (
+                <p>
+                  Signed up with a username? Ask the pilot organiser to reset
+                  your password. This form is for email accounts.
+                </p>
+              )}
               {reset ? (
                 <>
                   {["password", "confirm"].map((k) => (

@@ -1,3 +1,5 @@
+import { loginId } from "./invitation";
+import Join from "./join";
 import { Language, useLang } from "./lang";
 import { useState, useEffect, Suspense, lazy } from "react";
 import { Eye, EyeOff, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
@@ -33,7 +35,7 @@ function Access({
     let authenticated = false;
     try {
       const { error } = await client.auth.signInWithPassword({
-        email: String(f.get("email")).trim(),
+        email: loginId(String(f.get("email"))),
         password: String(f.get("password")),
       });
       if (error)
@@ -41,7 +43,7 @@ function Access({
           error.status === 429
             ? "Too many attempts. Please try again later."
             : error.status === 400
-              ? "Check your email and password. Your account must be confirmed."
+              ? "Check your username or email and password."
               : "Sign-in could not connect. Please try again.",
         );
       authenticated = true;
@@ -71,22 +73,27 @@ function Access({
             {adminRoute
               ? "Use the account assigned to the administrator seat."
               : t(
-                  "Sign in with the email and password assigned to your LifeSync account.",
+                  "Use your pilot username or email and password.",
                   "உங்கள் மின்னஞ்சல் மற்றும் கடவுச்சொல்லைப் பயன்படுத்தவும்.",
                   "अपने खाते का ईमेल और पासवर्ड दर्ज करें।",
                 )}
           </p>
           <form onSubmit={login} className="stack">
             <label>
-              {t("Email address")}
+              {t(
+                "Username or email",
+                "பயனர்பெயர் அல்லது மின்னஞ்சல்",
+                "यूज़रनेम या ईमेल",
+              )}
               <span className="gateInput">
                 <UserRound size={19} />
                 <input
                   name="email"
-                  type="email"
+                  type="text"
+                  autoCapitalize="none"
                   autoComplete="username"
                   required
-                  placeholder="you@example.com"
+                  placeholder="Username or email"
                 />
               </span>
             </label>
@@ -125,6 +132,11 @@ function Access({
               {busy ? "Signing in…" : t("Sign in")}
             </button>
           </form>
+          {!adminRoute && (
+            <a className="link recoveryLink" href="/start">
+              Create account with an invitation
+            </a>
+          )}
           <a className="link recoveryLink" href="/forgot">
             {t("Forgot password?")}
           </a>
@@ -288,6 +300,7 @@ function Session() {
         </a>
       </main>
     );
+  if (state === "login" && path === "/start" && !error) return <Join />;
   if (state === "login") return <Access message={error} retry={!!error} />;
   return (
     <Suspense

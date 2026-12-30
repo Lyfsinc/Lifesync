@@ -8,6 +8,13 @@ export function Privacy() {
         LifeSync is a private five-person wellness pilot. Use test records
         during this evaluation. LifeSync doesn’t provide medical advice.
       </p>
+      <h2>Account access</h2>
+      <p>
+        Private signup uses a username and password. The authentication service
+        stores a username-based internal address with no inbox. Save your login
+        and contact the organiser for password resets. Keep your invitation
+        private.
+      </p>
       <h2>Connected activity</h2>
       <p>
         Connecting Google Health is optional. We request read-only activity and

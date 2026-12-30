@@ -1,0 +1,503 @@
+.tour {
+  overflow: clip;
+  background: var(--surface);
+  color: var(--ink);
+  --space: clamp(54px, 6vw, 96px);
+}
+.tour .frame {
+  width: min(89%, 1300px);
+  margin-inline: auto;
+}
+.tour header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  z-index: 6;
+}
+.tour .rail,
+.tour .tools,
+.tour .tourActions,
+.tour .kicker,
+.tour .tourLink,
+.tour .titleRow,
+.tour .story span,
+.tour .welcome small,
+.tour .tourActions > a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tour .rail,
+.tour .titleRow,
+.tour .story span {
+  justify-content: space-between;
+}
+.tour header .rail {
+  min-height: 82px;
+  gap: 18px;
+}
+.tour .tools {
+  gap: 21px;
+  font-weight: bold;
+}
+.tour header nav {
+  gap: clamp(18px, 2.1vw, 34px);
+  font-size: 0.97rem;
+  font-weight: bold;
+}
+.tour .btn {
+  border-radius: 100px;
+  color: white;
+}
+.tour .tools .btn {
+  min-height: 43px;
+  padding: 10px 23px;
+}
+.tour .drawer,
+.tour .mobileLogin {
+  display: none;
+}
+.tour .opening {
+  display: grid;
+  grid-template-columns: 0.86fr 1.14fr;
+  align-items: center;
+  gap: 4.4%;
+  padding: clamp(32px, 3.7vw, 60px) 0 clamp(18px, 2vw, 40px);
+}
+.tour .kicker {
+  font-size: 0.83rem;
+  letter-spacing: 0.115em;
+  text-transform: uppercase;
+  color: var(--tone);
+  font-weight: bold;
+  gap: 9px;
+}
+.tour .opening h1 {
+  margin: 21px 0 24px;
+  font-size: clamp(3rem, 5.95vw, 5.95rem);
+  letter-spacing: -0.074em;
+  line-height: 1.04;
+}
+.tour .opening h1 em {
+  display: block;
+  color: var(--tone);
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -0.057em;
+  font-weight: 400;
+  font-size: 1.04em;
+}
+.tour p {
+  color: var(--read);
+  line-height: 1.65;
+}
+.tour .welcome > p {
+  max-width: 445px;
+  font-size: clamp(1.03rem, 1.35vw, 1.27rem);
+}
+.tour .tourActions {
+  margin: 30px 0 18px;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.tour .tourActions a {
+  font-weight: bold;
+  gap: 8px;
+}
+.tour .tourActions .btn {
+  min-height: 54px;
+  padding-inline: 27px;
+}
+.tour .welcome small {
+  gap: 6px;
+  color: var(--muted);
+}
+.tour .vista {
+  align-self: stretch;
+  min-height: clamp(390px, 36vw, 538px);
+  position: relative;
+}
+.tour .vista img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: 46% center;
+  border-radius: clamp(22px, 2.4vw, 42px);
+}
+.tour .chapter {
+  padding-block: var(--space);
+  scroll-margin-top: 8px;
+}
+.tour .chapter + .chapter {
+  border-top: 1px solid var(--line);
+}
+.tour h2 {
+  font-size: clamp(2.1rem, 3.25vw, 3.2rem);
+  letter-spacing: -0.061em;
+  line-height: 1.1;
+  margin: 12px 0 0;
+  text-wrap: balance;
+}
+.tour .titleRow {
+  align-items: end;
+  flex-wrap: wrap;
+}
+.tour .stories {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(18px, 1.8vw, 32px);
+  margin-top: 32px;
+}
+.tour .story {
+  text-align: left;
+  align-self: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tour .story img,
+.storyDetail img,
+.plateArt img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 19px;
+  transition: transform 0.28s ease;
+}
+.tour .story:hover img {
+  transform: translateY(-4px);
+}
+.tour .story:hover strong,
+.tour .tourLink,
+.tour .story svg {
+  color: var(--tone);
+}
+.tour .story span {
+  font-size: clamp(1.18rem, 1.6vw, 1.52rem);
+  letter-spacing: -0.04em;
+  margin: 17px 0 4px;
+  line-height: 1.25;
+}
+.tour .story p {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.tour .kitchen {
+  background: color-mix(in srgb, #ffa353 10%, var(--surface));
+  padding-block: var(--space);
+}
+.tour .spread,
+.tour .ask {
+  display: grid;
+  grid-template-columns: 0.96fr 1fr;
+  align-items: center;
+  gap: 6%;
+}
+.tour .plateArt > img {
+  aspect-ratio: 1.52;
+  border-radius: 25px;
+}
+.tour .pagers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin: 18px 4px 0;
+}
+.tour .pagers img,
+.tour .pagers button {
+  border-radius: 12px;
+}
+.tour .pagers [aria-pressed="true"] {
+  outline: 3px solid var(--tone);
+  outline-offset: 3px;
+}
+.tour .foodTabs {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 25px 0;
+}
+.tour .foodTabs button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 10px 14px;
+  border-radius: 30px;
+  font-size: 0.915rem;
+  font-weight: 700;
+}
+.tour .foodTabs [aria-pressed="true"] {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: white;
+}
+.tour .foodText h3,
+.storyDetail h3 {
+  font-size: 1.34rem;
+  line-height: 1.3;
+  margin: 12px 0 8px;
+}
+.tour .foodText {
+  min-height: 164px;
+}
+.tour .tourLink {
+  font-weight: 700;
+  margin-top: 20px;
+  width: fit-content;
+  gap: 8px;
+}
+.tour .storyDetail .tourLink {
+  margin: 0;
+}
+.tour .storyDetail .rail {
+  margin-top: 20px;
+}
+.tour .storyDetail img {
+  max-height: 34vh;
+}
+.tour #pricing > p {
+  margin: 16px 0 30px;
+}
+.tour .ask {
+  grid-template-columns: 0.65fr 1fr;
+  align-items: start;
+}
+.tour .ask details {
+  padding: 22px 0;
+  text-align: left;
+}
+.tour .ask summary {
+  font-size: 1.1rem;
+}
+.tour .ask details:first-child {
+  padding-top: 0;
+}
+.tour footer {
+  background: var(--soft);
+  padding: 34px 0;
+}
+.tour footer .rail {
+  flex-wrap: wrap;
+}
+.joining .gatePanel {
+  gap: 24px;
+}
+.joining .gateInner h1 {
+  font-size: clamp(1.95rem, 3vw, 2.7rem);
+}
+.joining .gateInner form {
+  margin-top: 20px;
+  gap: 15px;
+}
+.joining label > input {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.joining .gateArt,
+.gate .gateArt {
+  background-position: 82% center;
+}
+.gate .recoveryLink {
+  display: block;
+  width: fit-content;
+  margin: 12px 0;
+}
+.joining .gateInner [role="status"] {
+  margin: 20px 0;
+}
+.joining [role="alert"] {
+  color: var(--tone);
+  font-weight: bold;
+}
+:lang(ta) .tour h1,
+:lang(hi) .tour h1 {
+  font-size: clamp(2.1rem, 4vw, 4.2rem);
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+:lang(ta) .tour h2,
+:lang(hi) .tour h2 {
+  letter-spacing: 0;
+  line-height: 1.3;
+  font-size: clamp(1.6rem, 2.6vw, 2.6rem);
+}
+@media (max-width: 1080px) {
+  .tour header nav,
+  .tour .desktopLogin {
+    display: none;
+  }
+  .tour .tools {
+    gap: 15px;
+  }
+  .tour .drawer,
+  .tour .mobileLogin {
+    display: flex;
+  }
+  .tour header nav.expanded {
+    display: grid;
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 24px 6%;
+    background: var(--surface);
+    box-shadow: 0 20px 20px #251c3c12;
+  }
+  .tour .tourActions {
+    gap: 15px;
+  }
+  .tour .opening {
+    grid-template-columns: 0.94fr 1.06fr;
+  }
+  .tour .stories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 28px;
+  }
+  .tour .spread {
+    gap: 4%;
+  }
+}
+@media (max-width: 810px) {
+  .tour .opening,
+  .tour .spread,
+  .tour .ask {
+    grid-template-columns: 100%;
+    gap: 30px;
+  }
+  .tour .opening {
+    padding-top: 39px;
+  }
+  .tour .welcome > p {
+    max-width: 530px;
+  }
+  .tour .opening h1 {
+    font-size: clamp(2.9rem, 11vw, 4.8rem);
+    margin: 16px 0;
+  }
+  .tour .tourActions {
+    margin: 22px 0 13px;
+    gap: 18px;
+  }
+  .tour .tourActions .btn {
+    min-height: 48px;
+    padding-inline: 20px;
+  }
+  .tour .vista {
+    min-height: 0;
+    aspect-ratio: 1.53;
+  }
+  .tour .spread .plateArt {
+    order: 2;
+  }
+  .tour .foodText {
+    min-height: 0;
+  }
+  .tour header .rail {
+    min-height: 68px;
+    gap: 8px;
+  }
+  .tour header .brand {
+    font-size: 1.36rem;
+    gap: 5px;
+  }
+  .tour header .brand svg {
+    width: 32px;
+  }
+  .tour .tools {
+    gap: 10px;
+  }
+  .tour .tools .btn {
+    min-height: 38px;
+    padding: 9px 14px;
+    font-size: 0.92rem;
+  }
+  .tour .drawer {
+    width: 32px;
+  }
+  .tour .titleRow p {
+    font-size: 0.93rem;
+  }
+  .tour .stories {
+    margin-top: 22px;
+  }
+  .tour .story span {
+    margin-top: 12px;
+    gap: 3px;
+  }
+  .tour .story img {
+    border-radius: 14px;
+  }
+  .tour .story p {
+    font-size: 0.94rem;
+  }
+  .tour .frame {
+    width: 90%;
+  }
+  .tour .story span strong {
+    font-size: 1.08rem;
+  }
+  .tour .chapter:first-of-type {
+    padding-top: 38px;
+  }
+}
+@media (max-width: 520px) {
+  .tour header .language b {
+    display: block;
+  }
+  .tour .tools .language {
+    padding: 5px;
+    min-width: 0;
+    width: auto;
+  }
+  .tour .tourActions {
+    font-size: 0.92rem;
+  }
+  .tour #features {
+    padding-top: 28px;
+  }
+  .tour .kicker {
+    font-size: 0.74rem;
+  }
+  .tour .stories {
+    gap: 24px 14px;
+  }
+  .tour .story span svg {
+    width: 16px;
+  }
+  .tour .story p {
+    font-size: 0.89rem;
+  }
+  .tour #performance .stories {
+    grid-template-columns: 1fr;
+  }
+  .tour .pagers {
+    gap: 10px;
+  }
+  .tour .foodTabs button {
+    padding: 8px 11px;
+  }
+  .tour .ask summary {
+    font-size: 1rem;
+  }
+  .tour .tools {
+    gap: 6px;
+  }
+}
+@media (max-width: 375px) {
+  .tour .tools .btn {
+    display: none;
+  }
+  .tour .stories {
+    grid-template-columns: 1fr;
+  }
+  .tour .tourActions {
+    gap: 12px;
+    font-size: 0.85rem;
+  }
+  .tour .tourActions .btn {
+    padding-inline: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour * {
+    transition: none !important;
+  }
+}

@@ -1,6 +1,6 @@
 # LifeSync · World 17
 
-Version 61.0.0 adds food, meal planning and supplement tracking to World 16 in one five-seat responsive web pilot. Android packaging and direct Health Connect SDK access are deferred. It uses React, TypeScript, Vite, Supabase Auth, PostgreSQL and Vercel. The production app is separate from the earlier ChatGPT-backed preview. Existing preview data is not copied.
+Version 61.1.0 adds invitation signup and a South Indian illustrated tour to the World 17 food diary, meal planner and supplement tracker in one five-seat responsive web pilot. Android packaging and direct Health Connect SDK access are deferred. It uses React, TypeScript, Vite, Supabase Auth, PostgreSQL and Vercel. The production app is separate from the earlier ChatGPT-backed preview. Existing preview data is not copied.
 
 ## World 17 · Meals
 
@@ -12,16 +12,17 @@ Version 61.0.0 adds food, meal planning and supplement tracking to World 16 in o
 - Data uses the existing per-account Supabase settings and day records, revision checks, profile deletion and private JSON export. No new database, external image hosts, nutrition APIs, or provider keys are required. Food and supplement entries use the offline journal queue while the tracker is open. Collection changes such as recipes, routines and plans require connectivity. Protect downloads as private health information. Demo entries use sample data.
 - Run npm test for regression tests including the disposable SQL pilot, nutrition calculations, meal edits, sync conflicts, menu filters, recipe yields and supplier mocks. The browser suite also exercises meal updates, plans, reminders, supplement inventory and admin workflows.
 
-## Assign pilot accounts
+## Join the private pilot
 
-Only a Supabase project operator can manage seats. No application account has table-write privileges. The five rows already exist on the original pilot project.
+Use the one-use administrator invitation for the designated administrator and the four-use member invitation for testers. Both open the homepage. Choose Sign up, set a username and password, then complete the profile. Returning users can sign in at /login. The administrator can visit /admin. The sample tracker at /demo uses fictional data.
 
-1. In Supabase, open Authentication → Users → Add user → Create new user. Set the tester's email and a unique password and confirm the address. Share credentials privately with the intended tester. Keep sign-ups disabled if you want Auth to accept only manually created identities.
-2. Copy the user's UID. In Table Editor → public → pilot_seats edit the existing row's user_id and save. Seat 1 is the only administrator. Seats 2–5 are testers. The role is computed from the seat. Avoid changing the seat number.
-3. Repeat for the remaining accounts. Access requires a confirmed, unbanned Auth account, a current session and an assigned seat. An unassigned Auth identity cannot load data or call any app action. Clearing user_id revokes that identity's app access. Changing the UID never transfers the prior member's history. To swap roles, clear the two affected seats before reassigning them.
-4. Sign in at /login. On first use, choose a name and shortcuts. The admin can go directly to /admin. The profile includes a company link for seat 1. /demo and /admin/demo are authenticated sample workspaces. Demo changes do not affect real records.
+Keep the links private. A link authorises whoever holds it to take a remaining place of that type. The browser removes the invitation from the address bar and keeps it in the current tab until signup succeeds. Direct visits to /start can also paste a link. The username is mapped to a reserved internal address without a mailbox. For a password reset, verify the participant independently and have the project operator reset that account in Supabase Auth. Email recovery is for real email accounts only.
 
-All five users receive all personal tracking, appearance, exports, reminders and comparison options while assigned, without expiry or payment. Free, Plus (₹99 monthly or ₹799 annually) and Pro (₹199 monthly or ₹1,499 annually) are launch previews. The planned seven-day trial does not limit pilot seats. Subscription changes record plan terms for testing without reducing pilot access. No app form can grant the admin role.
+The original five seats remain in public.pilot_seats. Apply supabase/join.sql then supabase/join_deferred.sql once after the original schema and deploy lifesync-join with gateway JWT checking disabled because signup precedes login. It checks the invitation server-side. For a fresh environment, provision a separate random 48-character lowercase hex token per role, retain only the SHA-256 bytes in w11.pilot_invites, and share the token as the invite fragment on the site URL. Never commit raw links. The service supplies server-only Auth metadata. An insert trigger consumes availability in the same transaction as account creation. Revoking a seat or deleting an identity does not replenish a used invitation. An unassigned identity cannot open a journal. An operator can revoke access by clearing the seat UID.
+
+Run npm test, npm run build, then serve the preview on 127.0.0.1 port 4194 and run tests/tour.py and tests/browser.py with Playwright. Both browser suites use simulated identities.
+
+All five users receive all personal tracking, appearance, exports, reminders and comparison options while assigned, without expiry or payment. Free, Plus (₹99 monthly or ₹799 annually) and Pro (₹199 monthly or ₹1,499 annually) are launch previews. The planned seven-day trial does not limit pilot seats. Subscription changes record plan terms for testing without reducing pilot access. Only the administrator invitation can claim seat 1 through the app.
 
 ## Behaviour
 

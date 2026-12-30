@@ -1,365 +1,437 @@
-"use client";
 import { Language, useLang } from "./lang";
 import { useState } from "react";
 import {
-  Activity,
+  ArrowRight,
+  ArrowDown,
   Menu,
-  Play,
-  Footprints,
-  Moon,
-  Check,
-  LockKeyhole,
-  Plus,
+  X,
   ChevronDown,
+  Plus,
+  LockKeyhole,
+  Sunrise,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
-import { PlanCards } from "./pricing/page";
-import { Art, Brand } from "./ui";
+import { Brand } from "./ui";
 import { Modal } from "./modal";
 import { version } from "./model";
-const features = [
+import { invite } from "./invitation";
+import { PlanCards } from "./pricing/page";
+
+const info = [
   [
     "Movement",
-    "Steps, walks & workouts",
-    "Start a walk timer or enter your daily steps. On supported phones, try motion counting while the walk screen stays open.",
+    "Morning walks, runs and workouts",
+    "Start a timed walk along the beach or log your steps after work. On supported phones, motion counting works while the walk screen stays open. Add active minutes, training sessions and recovery notes.",
+    "movement",
   ],
   [
     "Sleep",
-    "Hours & quality",
-    "Set bedtime and wake time or log your total hours. Add a quick rating for how rested you felt.",
+    "Bedtime, wake time and rest",
+    "Enter the hours you slept or record bedtime and wake time. Rate your sleep quality and look back at how rested you felt across the week.",
+    "sleep",
   ],
   [
     "Hydration",
-    "Drinks & daily goals",
-    "Tap once to add your favourite glass, or enter a daily total. Adjust the amount and goal whenever your routine changes.",
+    "A glass at a time",
+    "Set your usual tumbler size in millilitres. Tap to add a drink or enter the full day’s total. Your water goal is yours to adjust.",
+    "hydration",
   ],
   [
     "Mood",
-    "Emotions & energy",
-    "Check in with a tap. Add context to your own private journal whenever you want to remember more.",
+    "A moment to check in",
+    "Choose a mood, rate your energy and note what happened. Your journal gives those numbers personal context when you look back.",
+    "mood",
+  ],
+  [
+    "Food diary",
+    "Find familiar foods",
+    "Search 48 illustrated foods in English, Tamil or Hindi. Add idli, dosa or sambar to a plate, adjust grams or portions and save favourites. Review estimates for energy, protein, carbs, fat and fibre.",
+    "meals",
+  ],
+  [
+    "Recipes",
+    "Save the way you cook",
+    "Add a food from its label or combine ingredients into a recipe. Set the batch yield once and log just your share next time you cook for the family.",
+    "meals",
+  ],
+  [
+    "Weekly plan",
+    "From Sunday prep to Friday lunch",
+    "Fill a seven-day menu with four meal slots a day. Choose vegetarian, eggs included or mixed options. Download a prep list that includes ingredients from your batch recipes. A plan becomes a diary entry only when you save it.",
+    "weekly-plan",
+  ],
+  [
+    "Supplements",
+    "Remember your routine",
+    "Record amounts from the label, choose daily or weekday reminders, and mark taken or skipped. Check remaining servings, expiry dates and a 30-day log. LifeSync doesn’t recommend doses or check interactions.",
+    "supplements",
+  ],
+  [
+    "Journal",
+    "Personal notes and history",
+    "Keep a short note about your day or revisit a date to edit a record. Optional sections cover screen time, measurements, symptoms and cycle tracking. Use only the sections that matter to you.",
+    "journal",
+  ],
+  [
+    "Quick log",
+    "Type or speak a few totals",
+    "Try “6,000 steps, mood 4” and review the recognised values before saving. On supported browsers, voice entry uses your browser’s speech service.",
+    "quick log",
+  ],
+  [
+    "Training",
+    "Time a walk or a session",
+    "Start, pause and finish a walk. Record workouts alongside activity and recovery, then look back at your training days in History.",
+    "training",
   ],
   [
     "Habits",
-    "Personal routines",
-    "Create a personal checklist for the routines you care about. Mark a habit complete with one tap.",
+    "Make your own checklist",
+    "Turn a small intention into a repeatable check-in. Add the habits you care about, such as reading after dinner or tending the garden, and choose shortcuts for your Today screen.",
+    "habits",
+  ],
+  [
+    "Performance",
+    "Look beyond a single day",
+    "Compare weeks, months or years side by side. See how many days contributed to each period. Nutrition trends also compare recent recorded days with the previous week, keeping missing entries separate from zero.",
+    "performance",
+  ],
+  [
+    "Coach",
+    "Pick one thing to focus on",
+    "After a few days of entries, see how often you met your goals for steps, hydration, sleep and activity. Coaching also takes your energy and recovery entries into account.",
+    "coach",
+  ],
+  [
+    "Family",
+    "A challenge you can share",
+    "Invite family members into a challenge with a private code. The group sees your nickname, daily check-in and weekly count. Personal measurements and journal entries stay out of the challenge.",
+    "family",
+  ],
+  [
+    "Rewards",
+    "Show up for yourself",
+    "Join the optional monthly leaderboard with an alias. Earn 10 points on a day you log, once per day. If the organiser awards a prize, you can claim it and follow its delivery in Rewards.",
+    "rewards",
+  ],
+  [
+    "Connections",
+    "Start with your existing records",
+    "Enter daily totals, import a CSV or connect Google Health when available. Preview activity data, keep personal notes in place and give manual corrections priority over imports.",
+    "settings",
+  ],
+  [
+    "Offline entries",
+    "Keep logging when the signal drops",
+    "After opening the tracker online, journal changes can wait on your device until you reconnect. Review sync conflicts before replacing a value. Editing plans, recipes and routines requires a connection.",
+    "today",
+  ],
+  [
+    "Reminders",
+    "Set a time that suits you",
+    "Set up optional reminders for your routines in Settings. Times follow India Standard Time. Delivery depends on your browser permissions and the services enabled for the pilot.",
+    "settings",
+  ],
+  [
+    "Privacy",
+    "Control your journal",
+    "Export a private copy or delete your profile data. The company dashboard shows names, plans and activity dates. It excludes your private notes and measurements. Database operators have access to stored records.",
+    "profile",
   ],
 ];
-const faqs = [
+const image = (n: number) => "/art/tour/" + n + ".webp";
+const questions = [
   [
-    "Do I need a smartwatch?",
-    "No. Use LifeSync on your phone or computer. Try a timed walk, log your daily totals, or type several things at once. Step estimates during walks require motion permission and a supported phone.",
+    "How can I join?",
+    "Open your invitation link and select Sign up. Choose a username and password, then set up your Today screen. The pilot has four member places and one administrator. All five have full access for free.",
   ],
   [
-    "What does LifeSync track automatically?",
-    "The web app tracks in-app timers, activity during supported walk sessions, habit counts and progress over time. It cannot silently read your phone’s screen time, sleep, or all-day steps. Connect a supported source when available, import a CSV or enter totals yourself.",
+    "Can I use LifeSync without a smartwatch?",
+    "Yes. Type a quick entry, use the walk timer or import daily totals. The website does not silently read all-day steps, sleep or screen time from your phone.",
   ],
   [
-    "Who can see my entries?",
-    "Your entries are linked to your signed-in account. Other members cannot read them. Monthly rankings show your alias, points and rank. Family challenges show your nickname, today’s check-in and your weekly count to the group. Company administrators can see member names, membership plan and activity dates. Your measurements and notes stay out of the admin dashboard. You can leave a challenge at any time.",
+    "Can I switch languages?",
+    "Choose English, தமிழ் or हिन्दी in the language menu. You can also change the colour theme, use dark mode and rearrange your daily shortcuts in Settings.",
   ],
   [
-    "How do rewards work?",
-    "Opt in with an alias and earn 10 points per day you log during the month, at most once per day. At month end, LifeSync can give an in-app award to an individual or the top ten. Claim your award under Rewards and check back for its delivery reference. Past dates earn no new points.",
+    "Can I try the features before logging personal data?",
+    "After signing in, open the sample tracker to explore fictional entries. Changes there are temporary. Personal records belong in your own tracker.",
   ],
   [
-    "Can I try it first?",
-    "The private pilot is limited to five assigned accounts. Sign in to explore fictional sample history or start your personal journal. LifeSync does not diagnose medical conditions.",
+    "Are the nutrition numbers exact?",
+    "Recipes and serving sizes vary. The diary shows estimates and lets you enter your own label values. Check ingredients and allergens separately. LifeSync is a wellness journal and does not provide medical advice.",
+  ],
+  [
+    "What if I forget my password?",
+    "For a username account, contact the pilot organiser. Existing email accounts can request a reset from the sign-in screen.",
   ],
 ];
 export default function Landing() {
   const { t } = useLang();
   const [menu, toggle] = useState(false),
-    [info, set] = useState(-1),
-    [unit, change] = useState(0);
-  const u = ["Weekly", "Monthly", "Annual"][unit];
-  const vals = [
-    [5820, 6400, 6150, 7810],
-    [5846, 6574, 7138, 7490],
-    [5012, 6349, 7190],
-  ][unit];
+    [open, select] = useState(0),
+    [meal, choose] = useState(5),
+    [invited] = useState(() => !!invite());
+  const join = t("Sign up", "பதிவு செய்", "साइन अप");
+  const links = [
+    ["features", t("Features")],
+    ["nutrition", t("Nutrition")],
+    ["performance", t("Progress", "முன்னேற்றம்", "प्रगति")],
+    ["pricing", t("Pricing")],
+    ["faq", "FAQ"],
+  ];
+  const pic = (id: number) => (
+    <img loading="lazy" src={image(id)} width="610" height="398" alt="" />
+  );
+  const cards = (first: number, compact = false) => (
+    <div className={"stories" + (compact ? " smallStories" : "")}>
+      {info.slice(first - 1, first + 3).map(([name, caption, body], i) => (
+        <button
+          key={name}
+          className="story"
+          onClick={() => select(first + i)}
+          aria-haspopup="dialog"
+        >
+          {pic(first + i)}
+          <span>
+            <strong>{t(name)}</strong>
+            <Plus size={20} />
+          </span>
+          <p>{compact ? caption : body.split(". ")[0] + "."}</p>
+        </button>
+      ))}
+    </div>
+  );
   return (
-    <main className="landing">
+    <main className="tour">
       <header>
-        <div className="wrap row between">
+        <div className="frame rail">
           <Brand />
-          <nav className={menu ? "open" : ""}>
-            {["Features", "Performance", "Rewards", "Pricing"].map((x) => (
-              <a
-                key={x}
-                onClick={() => toggle(false)}
-                href={x === "Pricing" ? "/pricing" : "#" + x.toLowerCase()}
-              >
-                {t(x)}
+          <nav className={menu ? "expanded" : ""} aria-label="Main">
+            {links.map(([id, label]) => (
+              <a key={id} href={"#" + id} onClick={() => toggle(false)}>
+                {label}
               </a>
             ))}
+            <a className="mobileLogin" href="/login">
+              {t("Log in")}
+            </a>
           </nav>
-          <div className="row login">
+          <div className="tools">
             <Language />
-            <a href="/login">{t("Log in")}</a>
+            <a className="desktopLogin" href="/login">
+              {t("Log in")}
+            </a>
             <a href="/start" className="btn">
-              {t("Pilot access")}
+              {join}
             </a>
             <button
-              className="icon mobilemenu"
-              aria-label="Toggle menu"
+              className="drawer icon"
+              aria-label="Menu"
               aria-expanded={menu}
               onClick={() => toggle(!menu)}
             >
-              <Menu />
+              {menu ? <X /> : <Menu />}
             </button>
           </div>
         </div>
       </header>
-      <section className="hero">
-        <div className="landscape"></div>
-        <div className="wrap">
-          <div className="intro">
-            <div className="eyebrow">
-              <Activity size={18} strokeWidth={2.4} /> World 17 · Private pilot
-            </div>
-            <h1>
-              {t("Your wellness,", "உங்கள் நலம்,", "आपकी सेहत,")}
-              <br />
-              <span>{t("in sync.", "ஒரே இடத்தில்.", "एक जगह।")}</span>
-            </h1>
-            <p>
-              {t(
-                "Log sleep, steps, water, and mood in seconds. Compare your progress and earn rewards for consistency.",
-                "தூக்கம், நடை, தண்ணீர் மற்றும் மனநிலையைப் பதிவு செய்யுங்கள். முன்னேற்றத்தை ஒப்பிட்டுப் பரிசுகளைப் பெறுங்கள்.",
-                "नींद, कदम, पानी और मनोदशा दर्ज करें। अपनी प्रगति की तुलना करें और नियमितता के लिए इनाम पाएँ।",
-              )}
-            </p>
-            <div className="row heroactions">
-              <a className="btn" href="/start">
-                {t("Open tracker")}
-              </a>
-              <a className="btn second" href="/demo">
-                <Play size={17} strokeWidth={2.3} fill="currentColor" />
-                {t("Sample tracker")}
-              </a>
-            </div>
+      <section className="frame opening">
+        <div className="welcome">
+          <div className="kicker">
+            <Sunrise size={21} />{" "}
+            {invited ? "Your private invitation" : "LifeSync · World 17"}
           </div>
-        </div>
-        <div className="float stepfloat" aria-label="Example step count">
-          <div className="row">
-            <b>
-              <Footprints size={23} />
-            </b>
-            <section>
-              Steps today<strong>8,432</strong>
-            </section>
-          </div>
-          <div className="track">
-            <div style={{ width: "84%" }} />
-          </div>
-        </div>
-        <div className="float sleepfloat" aria-label="Example sleep duration">
-          <div className="row">
-            <b>
-              <Moon size={23} fill="var(--tone)" strokeWidth={1.5} />
-            </b>
-            <section>
-              Sleep<strong>7h 32m</strong>
-            </section>
-          </div>
-        </div>
-      </section>
-      <section className="wrap feature" id="features">
-        <h2>One place for your daily habits</h2>
-        <div className="tiles">
-          {features.map(([title, copy], i) => (
-            <button
-              className={"tile tint" + i}
-              key={title}
-              onClick={() => set(i)}
-            >
-              <Art n={i} />
-              <h3>{title}</h3>
-              <p>{copy}</p>
-              <Plus className="fplus" size={20} />
-            </button>
-          ))}
-        </div>
-      </section>
-      <section className="wrap featureSplit" id="performance">
-        <div className="plot card">
-          <div className="row between">
-            <b>Average daily steps</b>
-            <small>Example</small>
-          </div>
-          <div className="columns">
-            {vals.map((v, i) => (
-              <div key={i}>
-                <b>{v.toLocaleString("en-US")}</b>
-                <i style={{ height: v / 48 }} />
-                <small>
-                  {unit === 0
-                    ? "Week " + (i + 1)
-                    : unit === 1
-                      ? ["Jan", "Feb", "Mar", "Apr"][i]
-                      : 2024 + i}
-                </small>
-              </div>
-            ))}
-          </div>
-          <div className="seg">
-            {["Weekly", "Monthly", "Annual"].map((n, i) => (
-              <button
-                key={n}
-                onClick={() => change(i)}
-                className={u === n ? "on" : ""}
-              >
-                {n}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div>
-          <small className="tag">Performance</small>
-          <h2>See how your routine changes.</h2>
+          <h1>
+            {t("Find your", "உங்கள் தினசரி", "अपनी रोज़ की")}{" "}
+            <em>{t("daily rhythm.", "நலத் துணை.", "लय पाएँ।")}</em>
+          </h1>
           <p>
-            Compare two weeks, four months, or several years side by side.
-            Choose the dates yourself and see how many days you logged in each
-            period.
+            {t(
+              "From a morning walk to a late dinner, keep your meals, movement, sleep and mood in one private journal.",
+              "காலை நடை முதல் இரவு உணவு வரை, உணவு, உடற்பயிற்சி, தூக்கம், மனநிலை அனைத்தையும் ஒரே இடத்தில் பதிவு செய்யுங்கள்.",
+              "सुबह की सैर से रात के खाने तक, भोजन, व्यायाम, नींद और मनोदशा एक निजी डायरी में दर्ज करें।",
+            )}
           </p>
-          <a href="/demo#performance" className="btn">
-            Try comparisons
-          </a>
+          <div className="tourActions">
+            <a href="/start" className="btn">
+              {invited
+                ? t("Create account", "கணக்கை உருவாக்கு", "खाता बनाएँ")
+                : t("Join the pilot", "இணையுங்கள்", "जुड़ें")}
+              <ArrowRight size={19} />
+            </a>
+            <a href="#features">
+              {t("Explore features", "அம்சங்கள்", "सुविधाएँ देखें")}
+              <ArrowDown size={17} />
+            </a>
+          </div>
+          <small>
+            <LockKeyhole size={14} />{" "}
+            {t(
+              "Free for five invited members",
+              "ஐந்து பேருக்கு இலவசம்",
+              "पाँच आमंत्रित सदस्यों के लिए मुफ़्त",
+            )}
+          </small>
+        </div>
+        <div className="vista">
+          <img
+            alt="Two friends on a sunrise run along Marina Beach in Chennai"
+            fetchPriority="high"
+            width="1536"
+            height="1024"
+            src={image(0)}
+          />
         </div>
       </section>
-      <section className="wrap menuShow17">
-        <div className="paint17 foodBanner0">
+      <section className="frame chapter" id="features">
+        <div className="titleRow">
           <div>
-            <b>{t("Nutrition")} · World 17</b>
+            <b className="kicker">{t("Today")}</b>
             <h2>
-              {t("From plate to plan", "உணவும் திட்டமும்", "थाली से योजना तक")}
-            </h2>
-            <p>
               {t(
-                "Explore 48 illustrated foods, save family recipes, plan your week and track supplements.",
-                "48 உணவுப் படங்கள், சமையல் குறிப்புகள், வார உணவுத் திட்டம் மற்றும் சத்து மாத்திரைப் பதிவு.",
-                "48 खाद्य चित्र देखें, रेसिपी सहेजें, सप्ताह की योजना बनाएँ और सप्लीमेंट दर्ज करें।",
+                "How was your day?",
+                "இன்றைய நாள் எப்படி இருந்தது?",
+                "आपका दिन कैसा रहा?",
               )}
-            </p>
-            <div>
-              <a className="btn second" href="/demo#meals">
-                {t("Food diary")}
-              </a>
+            </h2>
+          </div>
+          <p>Choose a habit to see how it works.</p>
+        </div>
+        {cards(1, true)}
+      </section>
+      <section className="kitchen" id="nutrition">
+        <div className="frame spread">
+          <div className="plateArt">
+            <img src={image(meal)} alt={info[meal - 1][1]} loading="lazy" />
+            <div className="pagers">
+              {[5, 6, 7, 8].map((i) => (
+                <button
+                  key={i}
+                  aria-pressed={meal === i}
+                  aria-label={info[i - 1][0]}
+                  onClick={() => choose(i)}
+                >
+                  {pic(i)}
+                </button>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
-      <section className="wrap together public16">
-        <div>
-          <b>
-            {t("Family")} · {t("Coach")} · {t("Meals")}
-          </b>
-          <h2>
-            {t(
-              "Build a routine together",
-              "இணைந்து பழகுவோம்",
-              "मिलकर आदत बनाएँ",
-            )}
-          </h2>
-          <p>
-            {t(
-              "Plan your week, log familiar meals and share a daily check-in with family. Your journal stays private.",
-              "வாரத்தைத் திட்டமிட்டு, உணவைப் பதிவு செய்து, குடும்பத்துடன் சவாலில் பங்கேற்கவும். உங்கள் நாட்குறிப்பு தனிப்பட்டது.",
-              "हफ़्ते की योजना बनाएँ, भोजन दर्ज करें और परिवार के साथ चुनौती पूरी करें। आपकी डायरी निजी रहेगी।",
-            )}
-          </p>
           <div>
-            <a className="btn second" href="/demo#family">
+            <b className="kicker">{t("Nutrition")} · World 17</b>
+            <h2>
               {t(
-                "Explore family challenges",
-                "குடும்பச் சவால்கள்",
-                "परिवार की चुनौतियाँ",
+                "From your kitchen to your journal",
+                "சமையலறையிலிருந்து நாட்குறிப்புக்கு",
+                "रसोई से डायरी तक",
               )}
+            </h2>
+            <div className="foodTabs">
+              {[5, 6, 7, 8].map((i) => (
+                <button
+                  key={i}
+                  aria-pressed={meal === i}
+                  onClick={() => choose(i)}
+                >
+                  {t(info[i - 1][0])}
+                </button>
+              ))}
+            </div>
+            <div aria-live="polite" className="foodText">
+              <h3>{info[meal - 1][1]}</h3>
+              <p>{info[meal - 1][2]}</p>
+            </div>
+            <a className="tourLink" href="/demo#meals">
+              See sample meals after sign-in <ArrowRight size={18} />
             </a>
           </div>
         </div>
       </section>
-      <section id="rewards" className="wrap featureSplit rewardbox">
-        <div>
-          <small className="tag">Rewards</small>
-          <h2>Consistency counts.</h2>
-          <p>
-            Join with a nickname and earn points for days you log. Each month,
-            LifeSync can recognise the top ten or an individual with a company
-            award.
-          </p>
-          <a className="btn second" href="/demo#rewards">
-            Explore rewards
-          </a>
-        </div>
-        <Art n={5} />
+      <section className="frame chapter">
+        <b className="kicker">Daily tools</b>
+        <h2>Log it your way</h2>
+        {cards(9, true)}
       </section>
-      <section className="wrap feature" id="pricing">
-        <h2>Choose your plan</h2>
-        <p>
-          Launch pricing preview. All five testers have full access for free.
-        </p>
+      <section id="performance" className="frame chapter">
+        <b className="kicker">Progress & community</b>
+        <h2>See what changes over time</h2>
+        {cards(13)}
+      </section>
+      <section className="frame chapter where">
+        <b className="kicker">Your settings</b>
+        <h2>At home or on the move</h2>
+        {cards(17, true)}
+      </section>
+      <section id="pricing" className="frame chapter">
+        <b className="kicker">Launch pricing preview</b>
+        <h2>Free during the pilot</h2>
+        <p>All five members get full access. No payment details needed.</p>
         <PlanCards />
-        <a href="/pricing" className="link pricinglink">
-          Compare all plan features
+        <a className="tourLink" href="/pricing">
+          Compare plans <ArrowRight size={18} />
         </a>
       </section>
-      <section className="wrap faq">
-        <h2>Common questions</h2>
-        {faqs.map(([q, a]) => (
-          <details key={q}>
-            <summary className="row between">
-              {q}
-              <ChevronDown size={20} />
-            </summary>
-            <p>{a}</p>
-          </details>
-        ))}
+      <section className="frame chapter ask" id="faq">
+        <div>
+          <b className="kicker">FAQ</b>
+          <h2>Before you join</h2>
+          <a className="tourLink" href="/privacy">
+            Read our privacy policy <ArrowRight size={17} />
+          </a>
+        </div>
+        <div>
+          {questions.map(([q, a]) => (
+            <details key={q}>
+              <summary className="row between">
+                {q}
+                <ChevronDown size={18} />
+              </summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
       </section>
       <footer>
-        <div className="wrap row between">
+        <div className="frame rail">
           <Brand />
-          <a href="/privacy">Privacy</a>
           <small>World 17 · v{version}</small>
-          <a href="/pricing">Pricing</a>
-          <a href="/demo#settings">Try settings</a>
-          <button className="link row" onClick={() => set(5)}>
-            <LockKeyhole size={16} /> Privacy
-          </button>
+          <a href="/login">{t("Log in")}</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/start" className="btn">
+            {join}
+          </a>
         </div>
       </footer>
-      {info >= 0 && (
-        <Modal
-          close={() => set(-1)}
-          title={features[info]?.[0] || "Privacy & data"}
-        >
-          {info === 5 ? (
-            <>
-              <p>
-                Supabase stores your logs and preferences. Your pilot
-                administrator sees names and activity dates. Your notes and
-                measurements are excluded from the dashboard. Database operators
-                can access stored records. Export or delete your journal in
-                Profile. Email is opt-in. The demo uses temporary sample data.
-              </p>
-              <p>
-                Reward participation is optional. Only your alias, score and
-                rank are visible to other participants. Voice entry, when
-                enabled, uses your browser’s speech service, which may send
-                audio to its provider.
-              </p>
-            </>
-          ) : (
-            <>
-              <Art n={info} cls="bigart" />
-              <p>{features[info][2]}</p>
-              <a
-                className="btn wide"
-                href={"/demo#" + features[info][0].toLowerCase()}
+      {!!open && (
+        <Modal title={t(info[open - 1][0])} close={() => select(0)}>
+          <div className="storyDetail">
+            {pic(open)}
+            <h3>{info[open - 1][1]}</h3>
+            <p>{info[open - 1][2]}</p>
+            <div className="rail">
+              <button
+                className="icon"
+                aria-label="Previous feature"
+                onClick={() => select(open === 1 ? 20 : open - 1)}
               >
-                Try in demo
+                <ChevronLeft />
+              </button>
+              <a
+                href={"/demo#" + encodeURIComponent(info[open - 1][3])}
+                className="tourLink"
+              >
+                Sign in for demo <ArrowRight size={16} />
               </a>
-            </>
-          )}
+              <button
+                className="icon"
+                aria-label="Next feature"
+                onClick={() => select((open % 20) + 1)}
+              >
+                <ChevronRight />
+              </button>
+            </div>
+          </div>
         </Modal>
       )}
     </main>

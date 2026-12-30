@@ -1,4 +1,5 @@
 "use client";
+import { useLang } from "./lang";
 import { useEffect, useState } from "react";
 import { Award, ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
 import { Sticker } from "./artwork";
@@ -35,6 +36,7 @@ export function Rewards({
 
   demoScored,
 }: Props) {
+  const { t: tr } = useLang();
   const [month, M] = useState(today.slice(0, 7)),
     [board, B] = useState<Board>(),
     [dialog, D] = useState(""),
@@ -120,10 +122,10 @@ export function Rewards({
   };
   return (
     <div className="stack">
-      <h1>Rewards</h1>
+      <h1>{tr("Rewards")}</h1>
       <div className="prizehead card row between">
         <div>
-          <small className="tag">Monthly challenge</small>
+          <small className="tag">{tr("Monthly challenge")}</small>
           <h2>{alias ? alias : "Make every day count"}</h2>
           <p>
             {alias
@@ -136,7 +138,7 @@ export function Rewards({
             className={alias ? "link" : "btn"}
             onClick={() => D(alias ? "leave" : "join")}
           >
-            {alias ? "Leave challenge" : "Join challenge"}
+            {tr(alias ? "Leave challenge" : "Join challenge")}
           </button>
         </div>
         <Art n={5} />
@@ -200,7 +202,7 @@ export function Rewards({
         </small>
       </div>
       <div className="card stack">
-        <h2>My awards</h2>
+        <h2>{tr("My awards")}</h2>
         {awards.length ? (
           awards.map((p, i) => (
             <div className="row" key={i}>

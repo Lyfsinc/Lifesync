@@ -37,12 +37,13 @@ const login = async (n, s = n) => {
 };
 before(async () => {
   await db.exec(`create role service_role; create role anon; create role authenticated; create schema auth;
- create table auth.users(id uuid primary key,created_at timestamptz default now(),email_confirmed_at timestamptz default now(),banned_until timestamptz,deleted_at timestamptz,is_anonymous boolean default false);
+ create table auth.users(id uuid primary key,email text,created_at timestamptz default now(),email_confirmed_at timestamptz default now(),banned_until timestamptz,deleted_at timestamptz,is_anonymous boolean default false);
  create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);
  create function auth.jwt() returns jsonb language sql as $$select current_setting('request.jwt.claims',true)::jsonb$$;
  create function auth.uid() returns uuid language sql as $$select (auth.jwt()->>'sub')::uuid$$;`);
   await db.exec(readFileSync("supabase/world11.sql", "utf8"));
   await db.exec(readFileSync("supabase/world12.sql", "utf8"));
+  await db.exec(readFileSync("supabase/world16.sql", "utf8"));
   await db.exec("begin");
   for (let i = 1; i <= 6; i++) {
     await db.query("insert into auth.users(id) values($1)", [id(i)]);
@@ -230,6 +231,30 @@ test("reward budget, group and individual nominations, duplicate rollback and pr
   assert.equal((await admin("overview", { month: prev })).grants.length, 2);
   await login(2);
   assert.equal((await rpc({ action: "load" })).awards.length, 2);
+  const claims = await rpc({ action: "claims" });
+  assert.equal(claims.length, 2);
+  const award = claims[0].id;
+  await assert.rejects(
+    admin("fulfill", { id: award, receipt: "Ref1" }),
+    /Administrator/,
+  );
+  await login(1);
+  await assert.rejects(
+    admin("fulfill", { id: award, receipt: "Ref1" }),
+    /pending/,
+  );
+  await assert.rejects(rpc({ action: "claim", id: award }));
+  await login(2);
+  await rpc({ action: "claim", id: award });
+  await assert.rejects(rpc({ action: "claim", id: award }));
+  await login(1);
+  await admin("fulfill", { id: award, receipt: "Ref1" });
+  await assert.rejects(admin("fulfill", { id: award, receipt: "Ref2" }));
+  await login(2);
+  assert.equal(
+    (await rpc({ action: "claims" })).find((x) => x.id === award).receipt,
+    "Ref1",
+  );
   await rpc({ action: "leave" });
   await rpc({ action: "erase", confirm: "DELETE" });
   assert.equal((await rpc({ action: "load" })).profile, null);
@@ -329,5 +354,105 @@ test("worker operations require a live seat, one-time consent and a valid schedu
   assert.equal(await work("device", { endpoint }), true);
   await work("unpush", { endpoint });
   assert.equal(await work("device", { endpoint }), false);
+  await db.exec("reset role;set role authenticated");
+});
+test("family invites, weekly check-ins, privacy and revocation", async () => {
+  await login(6);
+  await assert.rejects(rpc({ action: "family" }));
+  await login(1);
+  let c = await rpc({ action: "createFamily", title: "Read", nickname: "Sam" });
+  assert.ok(c.invite);
+  await rpc({ action: "rotateFamily" });
+  await login(4);
+  await assert.rejects(
+    rpc({ action: "joinFamily", invite: c.invite, nickname: "Bee" }),
+  );
+  await login(1);
+  c = await rpc({ action: "family" });
+  await login(4);
+  const b = await rpc({
+    action: "joinFamily",
+    invite: c.invite,
+    nickname: "Bee",
+  });
+  assert.equal(b.invite, null);
+  assert.equal(b.people.length, 2);
+  await assert.rejects(rpc({ action: "rotateFamily" }));
+  await rpc({ action: "checkFamily", done: true });
+  await rpc({ action: "checkFamily", done: true });
+  await login(1);
+  const checked = await rpc({ action: "family" });
+  assert.deepEqual(
+    checked.people.find((x) => x.nickname === "Bee"),
+    { nickname: "Bee", done: true, total: 1, me: false },
+  );
+  await login(4);
+  await rpc({ action: "leaveFamily" });
+  await login(1);
+  assert.equal((await rpc({ action: "family" })).people.length, 1);
+  await rpc({ action: "leaveFamily" });
+  assert.deepEqual(await rpc({ action: "family" }), {});
+});
+test("service privileges and subscription state are isolated from the ledger", async () => {
+  const ops = async (op, extra = {}) =>
+    (
+      await db.query("select public.ops16($1::jsonb) v", [
+        JSON.stringify({ op, uid: id(1), id: "sub_test", ...extra }),
+      ])
+    ).rows[0].v;
+  await login(4);
+  await assert.rejects(rpc({ action: "operations" }));
+  await assert.rejects(ops("mail"));
+  await db.exec("reset role; set role service_role");
+  await assert.rejects(ops("mail", { secret: "invalid" }));
+  await ops("register", { plan: "Plus Monthly", status: "created" });
+  await ops("event", { status: "active", paid: 2 });
+  await ops("event", { status: "active", paid: 2 });
+  await ops("event", { status: "cancelled", paid: 2 });
+  await ops("event", { status: "active", paid: 1 });
+  await db.exec("reset role;set role authenticated");
+  await login(1);
+  const data = await rpc({ action: "operations" });
+  assert.equal(data.billing[0].status, "cancelled");
+  assert.equal(data.billing[0].paid_count, 2);
+});
+test("digest jobs require consent, aggregate goals, omit private text and never resend a success", async () => {
+  await db.exec(`reset role;insert into w11.keys values('cron',to_jsonb('fixture'::text));
+update auth.users set email='test@example.invalid';
+update w11.members set settings='{"mail":[]}'::jsonb;
+update w11.members set settings='{"mail":["Weekly"]}'::jsonb where uid='${id(1)}';
+insert into w11.days(uid,day,payload,rev) values('${id(1)}','2026-12-24','{"journal":"hidden","water":2000}',1)
+ on conflict(uid,day) do update set payload=excluded.payload;
+`);
+  // Freeze only the worker's clock for a deterministic Monday.
+  await db.exec(
+    readFileSync("supabase/world16.sql", "utf8")
+      .split("create function public.ops16")
+      .map((x, i) =>
+        i
+          ? "create or replace function public.ops16" +
+            x.replace(
+              "d date:=(now() at time zone 'Asia/Kolkata')::date",
+              "d date:='2026-12-28'",
+            )
+          : "",
+      )
+      .join(""),
+  );
+  await db.exec("set role service_role");
+  const jobs = async () =>
+    (
+      await db.query(
+        `select public.ops16('{"op":"mail","secret":"fixture"}') v`,
+      )
+    ).rows[0].v;
+  const a = await jobs();
+  assert.equal(a.length, 1);
+  assert.equal(a[0].goals.water.met >= 1, true);
+  assert.ok(!JSON.stringify(a).includes("hidden"));
+  await db.query("select public.ops16($1::jsonb)", [
+    JSON.stringify({ ...a[0], op: "sent", sent: true }),
+  ]);
+  assert.deepEqual(await jobs(), []);
   await db.exec("reset role;set role authenticated");
 });

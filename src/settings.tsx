@@ -1,4 +1,5 @@
 "use client";
+import { useLang, Language } from "./lang";
 import { useEffect, useState, useRef } from "react";
 import {
   Check,
@@ -216,6 +217,7 @@ export function Settings({
   mailReady,
   initial,
 }: Props) {
+  const { t: tr } = useLang();
   const [o, set] = useState(value),
     [tab, T] = useState(initial || sections[0]),
     [target, H] = useState(profile.habits[0] || ""),
@@ -341,7 +343,7 @@ export function Settings({
             <ChevronLeft size={17} />
             Profile
           </button>
-          <h1>Settings</h1>
+          <h1>{tr("Settings")}</h1>
         </div>
         <a href="/pricing" className="pill">
           {access.name}
@@ -364,7 +366,7 @@ export function Settings({
                   className={tab === s ? "current" : ""}
                 >
                   <Icon size={20} />
-                  {s}
+                  {tr(s)}
                 </button>
               );
             })}
@@ -374,7 +376,12 @@ export function Settings({
           <section className="card stack settingpanel">
             {tab === "Appearance" && (
               <>
-                <h2>Make it yours</h2>
+                <div className="row between controls">
+                  <h2>
+                    {tr("Make it yours", "உங்கள் விருப்பம்", "अपनी पसंद")}
+                  </h2>
+                  <Language />
+                </div>
                 <p>Appearance saves automatically across LifeSync.</p>
                 <div className="modegrid">
                   {["Light", "Dark", "System"].map((t, i) => {
@@ -792,16 +799,17 @@ export function Settings({
                   <h2>Email preferences</h2>
                 </div>
                 <p>
-                  Choose what goes to your sign-in address. Digests include
-                  progress toward four personal goals. Journal notes and medical
-                  records stay out of emails.
+                  Choose what goes to your sign-in address. Digests include goal
+                  completion counts for manual entries in the last complete
+                  period. Previews use your current period and include imports.
+                  Journal notes and medical records stay out of emails.
                 </p>
                 <small className="notice">
                   {demo
                     ? "Demo previews only. No email will be sent."
                     : mailReady
                       ? "Email delivery is configured. You can opt out here at any time."
-                      : "Preferences and previews work now. Email delivery is pending sender and schedule setup."}
+                      : "Preferences and previews work now. Delivery is off until the sender is enabled."}
                 </small>
                 {mailKinds.map((kind, i) => {
                   const allowed = permits(access.level, kind);

@@ -1,4 +1,5 @@
 "use client";
+import { Language, useLang } from "./lang";
 import { useState } from "react";
 import {
   Activity,
@@ -53,11 +54,11 @@ const faqs = [
   ],
   [
     "Who can see my entries?",
-    "Your entries are linked to your signed-in account. Other members cannot read them. If you join a challenge, only your alias, points and rank are shown on the board. Company administrators can see member names, membership plan and activity dates. Your measurements and notes stay out of the admin dashboard. You can leave a challenge at any time.",
+    "Your entries are linked to your signed-in account. Other members cannot read them. Monthly rankings show your alias, points and rank. Family challenges show your nickname, today’s check-in and your weekly count to the group. Company administrators can see member names, membership plan and activity dates. Your measurements and notes stay out of the admin dashboard. You can leave a challenge at any time.",
   ],
   [
     "How do rewards work?",
-    "Opt in with an alias and earn 10 points per day you log during the month, at most once per day. At month end, LifeSync can give an in-app award to an individual or the top ten. Past dates earn no new points.",
+    "Opt in with an alias and earn 10 points per day you log during the month, at most once per day. At month end, LifeSync can give an in-app award to an individual or the top ten. Claim your award under Rewards and check back for its delivery reference. Past dates earn no new points.",
   ],
   [
     "Can I try it first?",
@@ -65,6 +66,7 @@ const faqs = [
   ],
 ];
 export default function Landing() {
+  const { t } = useLang();
   const [menu, toggle] = useState(false),
     [info, set] = useState(-1),
     [unit, change] = useState(0);
@@ -86,14 +88,15 @@ export default function Landing() {
                 onClick={() => toggle(false)}
                 href={x === "Pricing" ? "/pricing" : "#" + x.toLowerCase()}
               >
-                {x}
+                {t(x)}
               </a>
             ))}
           </nav>
           <div className="row login">
-            <a href="/login">Log in</a>
+            <Language />
+            <a href="/login">{t("Log in")}</a>
             <a href="/start" className="btn">
-              Pilot access
+              {t("Pilot access")}
             </a>
             <button
               className="icon mobilemenu"
@@ -111,24 +114,27 @@ export default function Landing() {
         <div className="wrap">
           <div className="intro">
             <div className="eyebrow">
-              <Activity size={18} strokeWidth={2.4} /> World 13 · Private pilot
+              <Activity size={18} strokeWidth={2.4} /> World 16 · Private pilot
             </div>
             <h1>
-              Your wellness,
+              {t("Your wellness,", "உங்கள் நலம்,", "आपकी सेहत,")}
               <br />
-              <span>in sync.</span>
+              <span>{t("in sync.", "ஒரே இடத்தில்.", "एक जगह।")}</span>
             </h1>
             <p>
-              Log sleep, steps, water, and mood in seconds. Compare your
-              progress and earn rewards for consistency.
+              {t(
+                "Log sleep, steps, water, and mood in seconds. Compare your progress and earn rewards for consistency.",
+                "தூக்கம், நடை, தண்ணீர் மற்றும் மனநிலையைப் பதிவு செய்யுங்கள். முன்னேற்றத்தை ஒப்பிட்டுப் பரிசுகளைப் பெறுங்கள்.",
+                "नींद, कदम, पानी और मनोदशा दर्ज करें। अपनी प्रगति की तुलना करें और नियमितता के लिए इनाम पाएँ।",
+              )}
             </p>
             <div className="row heroactions">
               <a className="btn" href="/start">
-                Open tracker
+                {t("Open tracker")}
               </a>
               <a className="btn second" href="/demo">
                 <Play size={17} strokeWidth={2.3} fill="currentColor" />
-                Sample tracker
+                {t("Sample tracker")}
               </a>
             </div>
           </div>
@@ -220,6 +226,36 @@ export default function Landing() {
           </a>
         </div>
       </section>
+      <section className="wrap together public16">
+        <div>
+          <b>
+            {t("Family")} · {t("Coach")} · {t("Meals")}
+          </b>
+          <h2>
+            {t(
+              "Build a routine together",
+              "இணைந்து பழகுவோம்",
+              "मिलकर आदत बनाएँ",
+            )}
+          </h2>
+          <p>
+            {t(
+              "Plan your week, log familiar meals and share a daily check-in with family. Your journal stays private.",
+              "வாரத்தைத் திட்டமிட்டு, உணவைப் பதிவு செய்து, குடும்பத்துடன் சவாலில் பங்கேற்கவும். உங்கள் நாட்குறிப்பு தனிப்பட்டது.",
+              "हफ़्ते की योजना बनाएँ, भोजन दर्ज करें और परिवार के साथ चुनौती पूरी करें। आपकी डायरी निजी रहेगी।",
+            )}
+          </p>
+          <div>
+            <a className="btn second" href="/demo#family">
+              {t(
+                "Explore family challenges",
+                "குடும்பச் சவால்கள்",
+                "परिवार की चुनौतियाँ",
+              )}
+            </a>
+          </div>
+        </div>
+      </section>
       <section id="rewards" className="wrap featureSplit rewardbox">
         <div>
           <small className="tag">Rewards</small>
@@ -260,7 +296,8 @@ export default function Landing() {
       <footer>
         <div className="wrap row between">
           <Brand />
-          <a href="/privacy">Privacy</a><small>World 13 · v{version}</small>
+          <a href="/privacy">Privacy</a>
+          <small>World 16 · v{version}</small>
           <a href="/pricing">Pricing</a>
           <a href="/demo#settings">Try settings</a>
           <button className="link row" onClick={() => set(5)}>
@@ -280,7 +317,7 @@ export default function Landing() {
                 administrator sees names and activity dates. Your notes and
                 measurements are excluded from the dashboard. Database operators
                 can access stored records. Export or delete your journal in
-                Profile. Email delivery is off. The demo uses temporary sample
+                Profile. Email is opt-in. The demo uses temporary sample
                 data.
               </p>
               <p>

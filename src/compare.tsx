@@ -1,4 +1,5 @@
 "use client";
+import { useLang } from "./lang";
 import { Trends } from "./trends";
 import { useState } from "react";
 import {
@@ -49,6 +50,7 @@ export function Compare({
   today: string;
   level?: number;
 }) {
+  const { t: tr } = useLang();
   const [unit, setUnit] = useState<Period>("Week"),
     [end, setEnd] = useState(today),
     [count, setCount] = useState(level ? 2 : 1),
@@ -150,7 +152,7 @@ export function Compare({
   return (
     <div className="stack">
       <div className="row between">
-        <h1>Performance</h1>
+        <h1>{tr("Performance")}</h1>
         <button className="btn second compact" disabled={!level} onClick={csv}>
           <Download size={17} /> CSV
         </button>
@@ -174,12 +176,12 @@ export function Compare({
                 }}
                 className={u === unit ? "on" : ""}
               >
-                {u === "Year" ? "Annual" : u + "ly"}
+                {tr(u === "Year" ? "Annual" : u + "ly")}
               </button>
             ))}
           </div>
           <div className="row">
-            <label htmlFor="count">Compare</label>
+            <label htmlFor="count">{tr("Compare")}</label>
             <select
               id="count"
               value={count}

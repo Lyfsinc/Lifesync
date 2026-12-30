@@ -1,3 +1,4 @@
+import { Language, useLang } from "./lang";
 import { useState, useEffect, Suspense, lazy } from "react";
 import { Eye, EyeOff, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
 import { Brand } from "./ui";
@@ -19,6 +20,7 @@ function Access({
   message?: string;
   retry?: boolean;
 }) {
+  const { t } = useLang();
   const [busy, B] = useState(false),
     [visible, V] = useState(false),
     [error, E] = useState(message);
@@ -55,21 +57,28 @@ function Access({
   return (
     <main className="gate">
       <section className="gatePanel">
-        <Brand />
+        <div className="row between">
+          <Brand />
+          <Language />
+        </div>
         <div className="gateInner">
           <div className="pilotLabel">
             <ShieldCheck size={17} />
-            World 13 · Private pilot
+            World 16 · Private pilot
           </div>
-          <h1>{adminRoute ? "Company sign-in" : "Welcome back."}</h1>
+          <h1>{adminRoute ? "Company sign-in" : t("Welcome back.")}</h1>
           <p>
             {adminRoute
               ? "Use the account assigned to the administrator seat."
-              : "Sign in with the email and password assigned to your LifeSync account."}
+              : t(
+                  "Sign in with the email and password assigned to your LifeSync account.",
+                  "உங்கள் மின்னஞ்சல் மற்றும் கடவுச்சொல்லைப் பயன்படுத்தவும்.",
+                  "अपने खाते का ईमेल और पासवर्ड दर्ज करें।",
+                )}
           </p>
           <form onSubmit={login} className="stack">
             <label>
-              Email address
+              {t("Email address")}
               <span className="gateInput">
                 <UserRound size={19} />
                 <input
@@ -82,7 +91,7 @@ function Access({
               </span>
             </label>
             <label>
-              Password
+              {t("Password")}
               <span className="gateInput">
                 <LockKeyhole size={19} />
                 <input
@@ -90,7 +99,11 @@ function Access({
                   required
                   autoComplete="current-password"
                   type={visible ? "text" : "password"}
-                  placeholder="Enter your password"
+                  placeholder={t(
+                    "Enter your password",
+                    "கடவுச்சொல்லை உள்ளிடவும்",
+                    "पासवर्ड दर्ज करें",
+                  )}
                 />
                 <button
                   type="button"
@@ -109,11 +122,11 @@ function Access({
               </div>
             )}
             <button disabled={busy} className="btn wide">
-              {busy ? "Signing in…" : "Sign in"}
+              {busy ? "Signing in…" : t("Sign in")}
             </button>
           </form>
           <a className="link recoveryLink" href="/forgot">
-            Forgot password?
+            {t("Forgot password?")}
           </a>
           {retry && (
             <button className="link" onClick={() => location.reload()}>

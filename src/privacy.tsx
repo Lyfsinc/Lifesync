@@ -38,6 +38,26 @@ export function Privacy() {
         your pilot organiser to delete your sign-in identity or for help with
         data requests.
       </p>
+      <h2>Optional features</h2>
+      <p>
+        Coaching suggestions and meal calculations run in your browser. Saved
+        sessions, meal portions and routines sync to your account. Family
+        members see your challenge nickname, daily check-in status and weekly
+        total. Keep your invitation code private. Leaving removes your
+        check-ins. The owner can close the challenge for everyone.
+      </p>
+      <p>
+        Admins see reward claims and delivery references. Avoid putting personal
+        or payment details in references. Test checkouts use Razorpay in test
+        mode only. Test subscription identifiers remain until the Auth account
+        is deleted.
+      </p>
+      <p>
+        If you opt in and the sender is enabled, Resend processes your address
+        and the message, including goal completion counts from manual logs for
+        digests. Turn off email in Settings at any time. Imported activity and
+        journal text are excluded.
+      </p>
       <h2>Your browser</h2>
       <p>
         Sessions and theme choices persist in this browser. Pending offline

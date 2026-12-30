@@ -1,7 +1,7 @@
 {
-  "name": "lifesync-world-13",
+  "name": "lifesync-world-16",
   "private": true,
-  "version": "57.0.0",
+  "version": "60.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",

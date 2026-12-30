@@ -1,0 +1,426 @@
+.language {
+  display: inline-flex !important;
+  flex: none;
+  position: relative;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  min-height: 40px;
+  justify-content: center;
+  min-width: 40px;
+  padding: 6px;
+  border-radius: 14px;
+  color: var(--ink);
+  margin: 0;
+}
+.language:is(:hover, :focus-within) {
+  background: var(--tint);
+  outline: 2px solid var(--tone);
+}
+.language select {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  padding: 0 !important;
+}
+.spaces {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  background: var(--tint);
+  border-radius: 18px;
+  padding: 5px;
+  max-width: 585px;
+  margin: 0 0 clamp(18px, 2.2vw, 30px);
+}
+.spaces button,
+.days16 button,
+.foods16 button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--read);
+  font-weight: 700;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.94rem;
+  padding: 8px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.spaces button[aria-pressed="true"],
+.spaces button:hover {
+  color: var(--tone);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.journey,
+.claims16,
+.operations16 {
+  overflow-wrap: anywhere;
+}
+.journey :is(small, p),
+.claims16 p,
+.operations16 p {
+  color: var(--read);
+}
+.journey small {
+  font-size: 0.84rem;
+  display: block;
+  font-weight: 400;
+}
+.together {
+  display: flex;
+  align-items: center;
+  min-height: clamp(210px, 21vw, 290px);
+  padding: clamp(18px, 3.6vw, 46px);
+  background:
+    linear-gradient(
+      90deg,
+      var(--tint) 1%,
+      var(--soft) 18%,
+      color-mix(in srgb, var(--soft) 92%, transparent) 37%,
+      transparent 67%
+    ),
+    url(/together.webp) center 23% / cover;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+}
+.together > div {
+  max-width: 48%;
+  display: grid;
+  gap: 10px;
+}
+.together h1 {
+  line-height: 1.2;
+}
+.together b,
+.journey .timer16 {
+  color: var(--tone);
+}
+.trend16,
+.duo16,
+.foods16,
+.days16 {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.trend16 .card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: clamp(14px, 2vw, 24px);
+}
+.trend16 strong,
+.timer16 {
+  font-size: clamp(1.6rem, 2.2vw, 2rem);
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.trend16 strong small {
+  display: inline;
+  letter-spacing: 0;
+}
+.journey progress {
+  width: 100%;
+  accent-color: var(--purple);
+  height: 12px;
+}
+.duo16,
+.foods16 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.days16 {
+  grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr));
+  gap: 8px;
+}
+.days16 button {
+  flex-direction: column;
+  background: var(--soft);
+  gap: 2px;
+  font-size: 0.8rem;
+}
+.days16 button[aria-pressed="true"],
+.foods16 button:hover {
+  outline: 2px solid var(--tone);
+  color: var(--tone);
+  background: var(--tint);
+}
+.foods16 {
+  gap: 10px;
+  padding: 3px;
+  max-height: 415px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.foods16 button {
+  background: var(--soft);
+  justify-content: space-between;
+  text-align: left;
+  color: var(--ink);
+  padding: 12px;
+  line-height: 1.5;
+}
+.foods16 svg,
+.quantity button {
+  flex: none;
+  color: var(--tone);
+}
+.journey .quantity {
+  padding: 3px;
+  background: var(--soft);
+  border-radius: 16px;
+  gap: 8px;
+}
+.journey :is(input, select),
+.claims16 input,
+.operations16 select {
+  background: var(--soft);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 14px;
+  min-height: 44px;
+}
+.journey input {
+  width: 100%;
+}
+.journey label {
+  display: grid;
+  gap: 8px;
+  font-weight: 700;
+}
+.journey .btn,
+.claims16 .btn {
+  white-space: normal;
+}
+.journey .link {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.journey code,
+.operations16 .row span {
+  background: var(--soft);
+  padding: 9px 14px;
+  border-radius: 12px;
+}
+.claims16 {
+  margin-bottom: 22px;
+}
+.claims16 article {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: grid;
+  gap: 10px;
+}
+:is(.journey, .claims16, .operations16) .controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+:is(.journey, .claims16, .operations16) .card,
+.journey .stack {
+  min-width: 0;
+  gap: 16px;
+}
+html:not([lang="en"]) :is(.dashbar nav button, .landing header nav a) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-size: 0.8rem;
+}
+html:not([lang="en"]) .hero h1 {
+  font-size: clamp(2rem, 4.2vw, 4.5rem);
+  line-height: 1.35;
+}
+@media (max-width: 1120px) {
+  .language b {
+    display: none;
+  }
+  .dashbar .app-tools,
+  .landing .login {
+    gap: 5px;
+  }
+  .dashbar nav button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 840px) {
+  .duo16,
+  .trend16 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .duo16 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .foods16 {
+    max-height: 275px;
+  }
+  .together > div {
+    max-width: 54%;
+  }
+  .together {
+    background-position: 58% center;
+  }
+  .landing .login > a[href="/login"] {
+    display: none;
+  }
+}
+@media (max-width: 580px) {
+  .together {
+    min-height: 0;
+    display: block;
+    background:
+      linear-gradient(
+        0deg,
+        var(--soft) 0%,
+        var(--soft) calc(100% - 30vw),
+        transparent calc(100% - 19vw)
+      ),
+      url(/together.webp) center 25% / cover no-repeat;
+    background-size:
+      100% 100%,
+      100% auto;
+    background-position:
+      center,
+      center top;
+    padding: 31vw 19px 22px;
+  }
+  .together > div {
+    max-width: 100%;
+  }
+  .spaces button {
+    flex-direction: column;
+    font-size: 0.77rem;
+    line-height: 1.4;
+    gap: 4px;
+    padding-inline: 2px;
+  }
+  html:not([lang="en"]) .dashbar nav button {
+    font-size: clamp(0.5rem, 2.5vw, 0.72rem);
+    padding: 5px 1px;
+  }
+  .journey .days16 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .days16 button {
+    font-size: 0.75rem;
+  }
+  .trend16 .row {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .trend16 .sticker {
+    width: 30px;
+    height: 30px;
+  }
+  .trend16 small,
+  .foods16 small {
+    font-size: 0.76rem;
+  }
+  .foods16 button {
+    font-size: 0.84rem;
+    padding: 9px;
+    gap: 2px;
+  }
+  .landing .login .btn {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 365px) {
+  .landing .login .btn {
+    display: none;
+  }
+  .dashbar .app-tools {
+    gap: 0;
+  }
+  .dashbar .brand {
+    font-size: 1.1rem;
+  }
+  .journey .trend16 .sticker {
+    display: none;
+  }
+  .trend16 strong {
+    font-size: 1.25rem;
+  }
+  .foods16 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .dashbar,
+  .spaces,
+  .noPrint,
+  .demoBar,
+  .journey .duo16,
+  .dashfooter,
+  .toast {
+    display: none !important;
+  }
+  .together {
+    background: none;
+    color: #111;
+    min-height: 0;
+  }
+  .together > div {
+    max-width: none;
+  }
+  .trend16 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.foods16 button[aria-pressed="true"] {
+  background: var(--tint);
+  box-shadow: inset 0 0 0 2px var(--tone);
+  color: var(--tone);
+}
+
+.public16 {
+  margin-block: 44px;
+}
+.landing .public16 h2 {
+  font-size: clamp(1.65rem, 3vw, 2.4rem);
+  line-height: 1.23;
+}
+.public16 p {
+  color: var(--read);
+}
+.public16 .btn {
+  margin-top: 8px;
+  white-space: normal;
+}
+html:not([lang="en"]) .todaypic .row {
+  flex-wrap: wrap;
+}
+html:not([lang="en"]) .metric b {
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+@media (max-width: 580px) {
+  .public16 .btn {
+    font-size: 0.88rem;
+  }
+  .public16 {
+    margin-block: 22px;
+  }
+  .landing .public16 h2 {
+    letter-spacing: -0.02em;
+  }
+}
+@media (max-width: 365px) {
+  .pricing .login .btn {
+    display: inline-flex;
+    font-size: 0.74rem;
+    padding: 8px;
+  }
+  .pricing .login .language {
+    min-width: 25px;
+  }
+}

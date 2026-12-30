@@ -1,4 +1,7 @@
 "use client";
+import { useLang, Language } from "./lang";
+import { Coach, Meals, Explore, spaces } from "./wellness";
+import { Family, Claims, services } from "./groups";
 import { Settings, ReminderListener, fallbackArt } from "./settings";
 import { applyAppearance, currentAppearance } from "./theme";
 import { Portrait, Sticker } from "./artwork";
@@ -117,6 +120,7 @@ export default function Tracker({
   operator?: boolean;
   logout?: string;
 }) {
+  const { t: tr } = useLang();
   const [settings, O] = useState<Options>(defaults),
     [access, X] = useState<Access>(trial),
     [mailReady, MR] = useState(false),
@@ -206,10 +210,12 @@ export default function Tracker({
   useEffect(() => {
     const route = () => {
       const hash = location.hash.slice(1).replaceAll("%20", " ").toLowerCase();
+      if (spaces.slice(1).some((x) => x.toLowerCase() === hash)) K(nowIST());
       tabSet(
         hash === "settings"
           ? "Settings"
-          : tabs.find((x) => x.toLowerCase() === hash) || "Today",
+          : [...tabs, ...spaces].find((x) => x.toLowerCase() === hash) ||
+              "Today",
       );
       open(
         [...choices, "Quick log", "Walk timer"].find(
@@ -223,6 +229,7 @@ export default function Tracker({
       X({ ...trial(), name: "Sample", end: null });
       saved.current = { ...defaults, ...currentAppearance() };
       O(saved.current);
+      sessionStorage.removeItem("sampleFamily");
       P({ ...base, name: "Maya" });
       store(sample(nowIST()));
       A("MayaMoves");
@@ -260,6 +267,10 @@ export default function Tracker({
           planSet(x.plan);
           adminSet(x.admin);
           MR(x.mailReady);
+          if (navigator.onLine)
+            services("status")
+              .then((r) => MR(r.mail))
+              .catch(() => {});
           settingsRev.current = x.settingsRev;
           if (x.access) {
             X(x.access);
@@ -308,7 +319,7 @@ export default function Tracker({
   };
   function go(t: string) {
     tabSet(t);
-    if (t === "Today") K(today);
+    if (spaces.includes(t)) K(today);
     location.hash = t.toLowerCase();
     window.scrollTo(0, 0);
   }
@@ -327,27 +338,29 @@ export default function Tracker({
       confirm("");
     }
   }
-  async function perform(fn: () => Promise<void>) {
+  async function perform(fn: () => Promise<void>): Promise<boolean> {
     if (syncingLog) {
       msg("Sync in progress. Try again in a moment.");
-      return;
+      return false;
     }
-    if (lock.current) return;
+    if (lock.current) return false;
     lock.current = true;
     wait(true);
     E("");
     try {
       await fn();
+      return true;
     } catch (e) {
       if (modal || !profile) E(notice(e));
       else msg(notice(e));
+      return false;
     } finally {
       wait(false);
       lock.current = false;
     }
   }
   function save(data: Entry) {
-    perform(async () => {
+    return perform(async () => {
       const removing = modal === "Remove day";
       const next = manualOnly(tidy(data), manual[key] || {}, row);
       let local = false;
@@ -480,7 +493,7 @@ export default function Tracker({
         return (
           <button key={x} onClick={() => open(x)}>
             <Sticker n={fallbackArt(i)} size={42} />
-            {x}
+            {tr(x)}
           </button>
         );
       })}
@@ -489,7 +502,7 @@ export default function Tracker({
   const checklist = (
     <div className="card stack">
       <div className="row between">
-        <h3>Daily habits</h3>
+        <h3>{tr("Daily habits")}</h3>
         <button className="link" onClick={() => open("Edit profile")}>
           Edit
         </button>
@@ -527,7 +540,7 @@ export default function Tracker({
   const periodInfo = (
     <div className="card stack">
       <div className="row between">
-        <h3>This week</h3>
+        <h3>{tr("This week")}</h3>
         <button className="link" onClick={() => go("Performance")}>
           Compare
         </button>
@@ -579,14 +592,15 @@ export default function Tracker({
                   onClick={() => go(t)}
                 >
                   <Icon size={19} />
-                  {t}
+                  {tr(t)}
                 </button>
               );
             })}
           </nav>
           <div className="row app-tools">
+            <Language />
             <button
-              aria-label="Settings"
+              aria-label={tr("Settings")}
               className={"icon " + (tab === "Settings" ? "current" : "")}
               onClick={() => setup()}
             >
@@ -637,12 +651,30 @@ export default function Tracker({
             mailReady={mailReady}
           />
         )}
+        {spaces.includes(tab) && <Explore tab={tab} go={go} />}
+        {tab === "Coach" && (
+          <Coach
+            key={today}
+            today={today}
+            profile={pr}
+            log={log}
+            settings={settings}
+            update={saveOptions}
+            busy={busy}
+            save={save}
+          />
+        )}
+        {tab === "Meals" && (
+          <Meals key={today} today={today} log={log} busy={busy} save={save} />
+        )}
+        {tab === "Family" && <Family today={today} demo={demo} />}
+        {tab === "Rewards" && <Claims demo={demo} />}
         {tab === "Today" && (
           <div className="stack">
             <div className="row between controls">
               <h1>
                 {key === today
-                  ? "Hello, " + pr.name
+                  ? tr("Hello") + ", " + pr.name
                   : fmt(key, {
                       weekday: "long",
                       day: "numeric",
@@ -709,7 +741,7 @@ export default function Tracker({
                       " " +
                       (summary.coverage === 1 ? "day" : "days") +
                       " logged this week"
-                    : "How are you today?"}
+                    : tr("How are you today?")}
                 </h2>
                 <p>
                   {has && row.active != null
@@ -719,19 +751,23 @@ export default function Tracker({
                       " min"
                     : has
                       ? "Add to your log whenever you like."
-                      : "Start with a check-in or log several things at once."}
+                      : tr(
+                          "Start with a check-in or log several things at once.",
+                          "ஒரே நேரத்தில் பல பதிவுகளைச் சேர்க்கலாம்.",
+                          "एक साथ कई चीज़ें दर्ज कर सकते हैं।",
+                        )}
                 </p>
                 <div className="row">
                   <button className="btn" onClick={() => open("Quick log")}>
                     <Mic size={18} />
-                    Quick log
+                    {tr("Quick log")}
                   </button>
                   <button
                     className="btn second"
                     onClick={() => open("Add entry")}
                   >
                     <Plus size={18} />
-                    Add entry
+                    {tr("Add entry")}
                   </button>
                 </div>
               </div>
@@ -754,7 +790,7 @@ export default function Tracker({
                       <div key={name} className={"metric tint" + i}>
                         <button onClick={() => open(name)}>
                           <Art n={i} />
-                          <b>{metrics[field][0]}</b>
+                          <b>{tr(metrics[field][0])}</b>
                           {manual[key]?.[field] == null && n != null && (
                             <small className="provenance">
                               {imports.google?.[key]?.[field] != null
@@ -803,12 +839,12 @@ export default function Tracker({
               <div className="stack">
                 <div className="card stack">
                   <div className="row between">
-                    <h3>Quick actions</h3>
+                    <h3>{tr("Quick actions")}</h3>
                     <button
                       className="link"
                       onClick={() => open("Edit profile")}
                     >
-                      Customise
+                      {tr("Customise")}
                     </button>
                   </div>
                   <div className="quickrow">
@@ -829,7 +865,7 @@ export default function Tracker({
                         className="pill"
                         onClick={() => open("Walk timer")}
                       >
-                        <Footprints size={18} /> Start walk
+                        <Footprints size={18} /> {tr("Start walk")}
                       </button>
                     )}
                     {pr.mode !== "Lite" && (
@@ -838,13 +874,13 @@ export default function Tracker({
                           className="pill"
                           onClick={() => open("Morning")}
                         >
-                          <Sun size={18} /> Morning
+                          <Sun size={18} /> {tr("Morning")}
                         </button>
                         <button
                           className="pill"
                           onClick={() => open("Evening")}
                         >
-                          <Moon size={18} /> Evening
+                          <Moon size={18} /> {tr("Evening")}
                         </button>
                       </>
                     )}
@@ -876,31 +912,36 @@ export default function Tracker({
                     </button>
                     {expanded && (
                       <>
-                        {Object.entries(row).map(([k, v]) => (
-                          <div className="between row summaryline" key={k}>
-                            <button
-                              className="link"
-                              onClick={() =>
-                                open(
-                                  k.startsWith("habit:")
-                                    ? "Habits"
-                                    : Object.keys(fields).find((g) =>
-                                        fields[g].includes(k),
-                                      ) || "Movement",
-                                )
-                              }
-                            >
-                              {metrics[k]?.[0] ||
-                                k
-                                  .replace("habit:", "")
-                                  .replace(/([A-Z])/g, " $1")}
-                            </button>
-                            <span>
-                              {k.startsWith("habit:") ? "Done" : v}{" "}
-                              {metrics[k]?.[1]}
-                            </span>
-                          </div>
-                        ))}
+                        {Object.entries(row)
+                          .filter(
+                            ([k]) =>
+                              !k.startsWith("plate") && k !== "coachSession",
+                          )
+                          .map(([k, v]) => (
+                            <div className="between row summaryline" key={k}>
+                              <button
+                                className="link"
+                                onClick={() =>
+                                  open(
+                                    k.startsWith("habit:")
+                                      ? "Habits"
+                                      : Object.keys(fields).find((g) =>
+                                          fields[g].includes(k),
+                                        ) || "Movement",
+                                  )
+                                }
+                              >
+                                {metrics[k]?.[0] ||
+                                  k
+                                    .replace("habit:", "")
+                                    .replace(/([A-Z])/g, " $1")}
+                              </button>
+                              <span>
+                                {k.startsWith("habit:") ? "Done" : v}{" "}
+                                {metrics[k]?.[1]}
+                              </span>
+                            </div>
+                          ))}
                         <button
                           className="danger"
                           onClick={() => open("Remove day")}
@@ -922,7 +963,7 @@ export default function Tracker({
         {tab === "History" && (
           <div className="stack">
             <div className="row between controls">
-              <h1>History</h1>
+              <h1>{tr("History")}</h1>
               <label className="choose">
                 <CalendarDays size={19} /> Go to date
                 <input
@@ -1020,9 +1061,9 @@ export default function Tracker({
         {tab === "Profile" && (
           <div className="stack">
             <div className="row between">
-              <h1>Profile</h1>
+              <h1>{tr("Profile")}</h1>
               <button className="pill" onClick={() => setup()}>
-                <Cog size={18} /> Settings
+                <Cog size={18} /> {tr("Settings")}
               </button>
             </div>
             <div className="card row between">
@@ -1041,14 +1082,14 @@ export default function Tracker({
                 className="btn compact second"
                 onClick={() => open("Edit profile")}
               >
-                Edit profile
+                {tr("Edit profile")}
               </button>
             </div>
             <div className="row quickrow">
               {["Appearance", "Habit art", "Reminders", "Email"].map((x, i) => (
                 <button key={x} className="choiceart" onClick={() => setup(x)}>
                   <Sticker n={[56, 48, 35, 55][i]} size={32} />
-                  {x}
+                  {tr(x)}
                 </button>
               ))}
             </div>
@@ -1123,7 +1164,7 @@ export default function Tracker({
           </div>
         )}
         <div className="dashfooter">
-          <a href="/">LifeSync · World 13 · v{version}</a> · India time (IST)
+          <a href="/">LifeSync · World 16 · v{version}</a> · India time (IST)
         </div>
       </main>
       {modal && (

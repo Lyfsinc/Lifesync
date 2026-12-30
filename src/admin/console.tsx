@@ -1,4 +1,5 @@
 "use client";
+import { Operations, Claims } from "../groups";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
@@ -620,6 +621,7 @@ export default function Company({ demo = false }: { demo?: boolean }) {
           {page === "Overview" && (
             <>
               {overview}
+              <Operations demo={demo} />
               <div className="companygrid">
                 {income}
                 {breakdown}
@@ -651,6 +653,7 @@ export default function Company({ demo = false }: { demo?: boolean }) {
           )}
           {page === "Revenue" && (
             <>
+              <Operations demo={demo} billing />
               {income}
               <div className="card stack">
                 <div className="row between controls">
@@ -728,6 +731,9 @@ export default function Company({ demo = false }: { demo?: boolean }) {
               </small>
               {roster}
             </>
+          )}
+          {page === "Rewards" && (
+            <Claims demo={demo} admin key={d.grants.length} />
           )}
           {page === "Rewards" && (
             <div className="companygrid">

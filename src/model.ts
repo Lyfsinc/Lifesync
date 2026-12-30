@@ -1,4 +1,4 @@
-export const version = "57.0.0";
+export const version = "60.0.0";
 export type Entry = Record<string, number | string>;
 export type Log = Record<string, Entry>;
 export type Profile = {
@@ -100,6 +100,11 @@ export const metrics: Record<string, [string, string, number]> = {
   logged: ["Logged days", "days", 1],
 };
 export const notes = [
+  "coachSession",
+  "plateBreakfast",
+  "plateLunch",
+  "plateDinner",
+  "plateSnack",
   "bed",
   "wake",
   "breakfast",
@@ -368,6 +373,7 @@ export type AvatarConfig = {
   background: string;
 };
 export type Options = {
+  weekPlan?: string[];
   widgets: string[];
   theme: string;
   color: string;

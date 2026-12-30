@@ -14,9 +14,10 @@ def page(w=390, h=844, sw=False):
     c.route('**/rest/v1/rpc/lifesync', lambda r: r.fulfill(json={'admin': True, 'seat': 1, 'settings': None}))
     return p
 p = page()
-for route in ['/', '/pricing', '/demo', '/demo#profile', '/demo#history', '/demo#performance', '/demo#settings', '/demo#rewards', '/admin/demo', '/forgot', '/privacy', '/reset']:
+for route in ['/', '/pricing', '/demo', '/demo#profile', '/demo#coach','/demo#meals','/demo#family', '/demo#history', '/demo#performance', '/demo#settings', '/demo#rewards', '/admin/demo', '/forgot', '/privacy', '/reset']:
     p.goto(local + route)
     p.wait_for_timeout(450)
+    if route.startswith('/demo'): p.locator('.dashbar').wait_for()
     assert 'Welcome back.' not in p.locator('body').inner_text()
     for w, h in [(280, 653), (320, 568), (360, 740), (390, 844), (414, 896), (568, 320), (740, 360), (768, 1024), (820, 1180), (912, 600), (1024, 768), (1280, 720), (1440, 900), (1920, 1080), (2560, 1080), (3840, 2160), (667, 375), (375, 667)]:
         p.set_viewport_size(dict(width=w, height=h))
@@ -29,11 +30,26 @@ c = p.context
 today = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5.5)).date().isoformat()
 me = {'uid': 'tester', 'seat': 2, 'settings': None, 'name': '', 'profile': dict(name='Taylor', mode='Standard', goals=['Movement', 'Sleep'], habits=['Read'], steps=8000, glass=250, water=2000, active=30, sleep=8), 'log': {}, 'imports': {}, 'rev': 1, 'settingsRev': 0, 'revisions': {}, 'alias': '', 'awards': [], 'plan': 'Free'}
 
+award = {'title':'Fixture prize','month':'2026-10','name':'Tester','id':'sample','value':120,'receipt':'','claimed':None,'delivered':None}
 def handle(r):
     d = r.request.post_data_json
     req = d['request']
     a = req['action']
     out = {}
+    if a == 'check':
+        out={'admin':True,'seat':1,'settings':me.get('settings')}
+    if a == 'overview':
+        out=dict(month=req['month'],users=[],receipts=[],income=[],candidates=[],winners=[],grants=[],budget=1000)
+    if a == 'board':
+        out=dict(rows=[],rank=0,points=0,count=0)
+    if a == 'operations':
+        out=dict(billing=[],sent=0,failed=0,assigned=1)
+    if a in ['claims','claim','fulfill']:
+        if a=='claim': award['claimed']=today
+        if a=='fulfill':
+            award['delivered']=today
+            award['receipt']=req['receipt']
+        out=[award]
     if a == 'load':
         out = me
     if a == 'entry':
@@ -51,6 +67,7 @@ def handle(r):
     r.fulfill(json=out)
 c.route('**/rest/v1/rpc/lifesync', handle)
 c.route('**/functions/v1/lifesync-connect', lambda r: r.fulfill(json={'ready': False}))
+c.route('**/functions/v1/lifesync-services', lambda r: r.fulfill(json={'mail': False,'plans':[]}))
 
 def press(label):
     p.get_by_role('button', name=label, exact=True).first.click()
@@ -127,6 +144,48 @@ try:
     p.wait_for_timeout(320)
     assert 'active' not in me['log'][today] and me['log'][today]['steps'] == 3333
     print('file precedence OK', flush=True)
+    press('Meals')
+    see('Indian kitchen')
+    p.get_by_label('Food search').fill('இட்லி')
+    p.locator('.foods16 button').first.click()
+    press('Less Idli')
+    press('Save · +75 kcal')
+    p.wait_for_timeout(400)
+    assert me['log'][today]['calories'] == 75 and 'Idli' in me['log'][today]['breakfast']
+    press('Coach')
+    see('Weekly routine')
+    p.get_by_label('Session', exact=True).select_option('Strength')
+    press('Save')
+    p.wait_for_timeout(400)
+    assert 'Strength' in me['settings']['weekPlan']
+    press('Start')
+    p.wait_for_timeout(1300)
+    press('Pause')
+    assert '04:' in p.locator('.timer16').inner_text()
+    p.get_by_text('Completed offline?',exact=False).first.click()
+    p.wait_for_timeout(500)
+    assert me['log'][today]['active']==97 and me['log'][today]['coachSession']=='Strength · 5 min'
+    print('meals, plan, timer and logging OK')
+    p.goto(local+'/demo#family')
+    p.get_by_label('Nickname').fill('Nila')
+    p.get_by_label('Challenge', exact=True).fill('Evening walks')
+    press('Create · Challenge')
+    press('Check in · Today')
+    see('Undo')
+    press('Undo · Today')
+    see('Check in')
+    print('family check-in OK')
+    for language in ['ta','hi','en']:
+        p.locator('select[aria-label=Language]').first.select_option(language)
+        for route in ['#coach','#meals','#family','#today']:
+            p.goto(local+'/demo'+route)
+            p.wait_for_timeout(130)
+            for width in [280,390,768,1024,1440]:
+                p.set_viewport_size(dict(width=width,height=830))
+                p.wait_for_timeout(60)
+                assert p.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), (language,route,width)
+            assert p.locator('html').get_attribute('lang')==language
+    print('three languages OK')
     p.goto(local + '/pricing')
     press('Annual')
     see('₹799')
@@ -136,6 +195,22 @@ try:
     press('Save preference')
     p.wait_for_timeout(400)
     assert me['plan'] == 'Plus Annual'
+    p.goto(local+'/app#rewards')
+    press('Claim reward')
+    see('awaiting delivery')
+    p.goto(local+'/admin')
+    see('Launch readiness')
+    p.goto(local+'/admin#revenue')
+    see('Subscription sandbox')
+    assert p.get_by_role('button',name='Create test checkout').is_disabled()
+    p.goto(local+'/admin#rewards')
+    p.get_by_label('Delivery reference').fill('TEST-101')
+    p.once('dialog',lambda d:d.accept())
+    press('Mark delivered')
+    see('Delivered · TEST-101')
+    p.goto(local+'/app#rewards')
+    see('Delivered · TEST-101')
+    print('admin readiness, checkout gate, reward fulfillment OK')
     assert not errors, errors
     print('annual pricing + preference OK', flush=True)
 except Exception as e:

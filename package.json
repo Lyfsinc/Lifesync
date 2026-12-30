@@ -1,0 +1,31 @@
+{
+  "name": "lifesync-world-11",
+  "private": true,
+  "version": "55.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "test": "node --test tests/*.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@dicebear/adventurer": "9.4.3",
+    "@dicebear/core": "9.4.3",
+    "@supabase/supabase-js": "2.121.0",
+    "lucide-react": "1.31.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
+  }
+}

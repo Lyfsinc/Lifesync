@@ -1,0 +1,335 @@
+"use client";
+import { useState } from "react";
+import {
+  Activity,
+  Menu,
+  Play,
+  Footprints,
+  Moon,
+  Check,
+  LockKeyhole,
+  Plus,
+  ChevronDown,
+} from "lucide-react";
+import { Art, Brand, prices } from "./ui";
+import { Modal } from "./modal";
+import { version } from "./model";
+const features = [
+  [
+    "Movement",
+    "Steps, walks & workouts",
+    "Start a walk timer or enter your daily steps. On supported phones, try motion counting while the walk screen stays open.",
+  ],
+  [
+    "Sleep",
+    "Hours & quality",
+    "Set bedtime and wake time or log your total hours. Add a quick rating for how rested you felt.",
+  ],
+  [
+    "Hydration",
+    "Drinks & daily goals",
+    "Tap once to add your favourite glass, or enter a daily total. Adjust the amount and goal whenever your routine changes.",
+  ],
+  [
+    "Mood",
+    "Emotions & energy",
+    "Check in with a tap. Add context to your own private journal whenever you want to remember more.",
+  ],
+  [
+    "Habits",
+    "Personal routines",
+    "Create a personal checklist for the routines you care about. Mark a habit complete with one tap.",
+  ],
+];
+const faqs = [
+  [
+    "Do I need a smartwatch?",
+    "No. Use LifeSync on your phone or computer. Try a timed walk, log your daily totals, or type several things at once. Step estimates during walks require motion permission and a supported phone.",
+  ],
+  [
+    "What does LifeSync track automatically?",
+    "The web app tracks in-app timers, activity during supported walk sessions, habit counts and progress over time. It cannot silently read your phone’s screen time, sleep, or all-day steps. Enter these totals yourself.",
+  ],
+  [
+    "Who can see my entries?",
+    "Your entries are linked to your signed-in account. Other members cannot read them. If you join a challenge, only your alias, points and rank are shown on the board. Company administrators can see member names, membership plan and activity dates. Your measurements and notes stay out of the admin dashboard. You can leave a challenge at any time.",
+  ],
+  [
+    "How do rewards work?",
+    "Opt in with an alias and earn 10 points per day you log during the month, at most once per day. At month end, LifeSync can give an in-app award to an individual or the top ten. Past dates earn no new points.",
+  ],
+  [
+    "Can I try it first?",
+    "The private pilot is limited to five assigned accounts. Sign in to explore fictional sample history or start your personal journal. LifeSync does not diagnose medical conditions.",
+  ],
+];
+export default function Landing() {
+  const [menu, toggle] = useState(false),
+    [info, set] = useState(-1),
+    [unit, change] = useState(0);
+  const u = ["Weekly", "Monthly", "Annual"][unit];
+  const vals = [
+    [5820, 6400, 6150, 7810],
+    [5846, 6574, 7138, 7490],
+    [5012, 6349, 7190],
+  ][unit];
+  return (
+    <main className="landing">
+      <header>
+        <div className="wrap row between">
+          <Brand />
+          <nav className={menu ? "open" : ""}>
+            {["Features", "Performance", "Rewards", "Pricing"].map((x) => (
+              <a
+                key={x}
+                onClick={() => toggle(false)}
+                href={x === "Pricing" ? "/pricing" : "#" + x.toLowerCase()}
+              >
+                {x}
+              </a>
+            ))}
+          </nav>
+          <div className="row login">
+            <a href="/login">Log in</a>
+            <a href="/start" className="btn">
+              Pilot access
+            </a>
+            <button
+              className="icon mobilemenu"
+              aria-label="Toggle menu"
+              aria-expanded={menu}
+              onClick={() => toggle(!menu)}
+            >
+              <Menu />
+            </button>
+          </div>
+        </div>
+      </header>
+      <section className="hero">
+        <div className="landscape"></div>
+        <div className="wrap">
+          <div className="intro">
+            <div className="eyebrow">
+              <Activity size={18} strokeWidth={2.4} /> World 11 · Private pilot
+            </div>
+            <h1>
+              Your wellness,
+              <br />
+              <span>in sync.</span>
+            </h1>
+            <p>
+              Log sleep, steps, water, and mood in seconds. Compare your
+              progress and earn rewards for consistency.
+            </p>
+            <div className="row heroactions">
+              <a className="btn" href="/start">
+                Open tracker
+              </a>
+              <a className="btn second" href="/demo">
+                <Play size={17} strokeWidth={2.3} fill="currentColor" />
+                Sample tracker
+              </a>
+            </div>
+          </div>
+        </div>
+        <div className="float stepfloat" aria-label="Example step count">
+          <div className="row">
+            <b>
+              <Footprints size={23} />
+            </b>
+            <section>
+              Steps today<strong>8,432</strong>
+            </section>
+          </div>
+          <div className="track">
+            <div style={{ width: "84%" }} />
+          </div>
+        </div>
+        <div className="float sleepfloat" aria-label="Example sleep duration">
+          <div className="row">
+            <b>
+              <Moon size={23} fill="var(--tone)" strokeWidth={1.5} />
+            </b>
+            <section>
+              Sleep<strong>7h 32m</strong>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section className="wrap feature" id="features">
+        <h2>One place for your daily habits</h2>
+        <div className="tiles">
+          {features.map(([title, copy], i) => (
+            <button
+              className={"tile tint" + i}
+              key={title}
+              onClick={() => set(i)}
+            >
+              <Art n={i} />
+              <h3>{title}</h3>
+              <p>{copy}</p>
+              <Plus className="fplus" size={20} />
+            </button>
+          ))}
+        </div>
+      </section>
+      <section className="wrap featureSplit" id="performance">
+        <div className="plot card">
+          <div className="row between">
+            <b>Average daily steps</b>
+            <small>Example</small>
+          </div>
+          <div className="columns">
+            {vals.map((v, i) => (
+              <div key={i}>
+                <b>{v.toLocaleString("en-US")}</b>
+                <i style={{ height: v / 48 }} />
+                <small>
+                  {unit === 0
+                    ? "Week " + (i + 1)
+                    : unit === 1
+                      ? ["Jan", "Feb", "Mar", "Apr"][i]
+                      : 2024 + i}
+                </small>
+              </div>
+            ))}
+          </div>
+          <div className="seg">
+            {["Weekly", "Monthly", "Annual"].map((n, i) => (
+              <button
+                key={n}
+                onClick={() => change(i)}
+                className={u === n ? "on" : ""}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <small className="tag">Performance</small>
+          <h2>See how your routine changes.</h2>
+          <p>
+            Compare two weeks, four months, or several years side by side.
+            Choose the dates yourself and see how many days you logged in each
+            period.
+          </p>
+          <a href="/demo#performance" className="btn">
+            Try comparisons
+          </a>
+        </div>
+      </section>
+      <section id="rewards" className="wrap featureSplit rewardbox">
+        <div>
+          <small className="tag">Rewards</small>
+          <h2>Consistency counts.</h2>
+          <p>
+            Join with a nickname and earn points for days you log. Each month,
+            LifeSync can recognise the top ten or an individual with a company
+            award.
+          </p>
+          <a className="btn second" href="/demo#rewards">
+            Explore rewards
+          </a>
+        </div>
+        <Art n={5} />
+      </section>
+      <section className="wrap feature" id="pricing">
+        <h2>Choose your plan</h2>
+        <p>
+          Launch pricing preview. All five testers have full access for free.
+        </p>
+        <div className="plans">
+          {prices.map(([p, price, n]) => (
+            <div className="card" key={p}>
+              <h3>{p}</h3>
+              <h2>{price}</h2>
+              <p>{n}</p>
+              {[
+                "All wellness logs",
+                p === "Monthly"
+                  ? "Compare up to 4 periods"
+                  : "Compare up to 12 periods",
+                "Monthly reward challenges",
+              ].map((l) => (
+                <div key={l} className="row">
+                  <Check color="var(--tone)" size={18} />
+                  {l}
+                </div>
+              ))}
+              <a
+                href={"/start?plan=" + p}
+                onClick={() => sessionStorage.setItem("lifesync-plan", p)}
+                className={"wide btn " + (p === "Annual" ? "" : "second")}
+              >
+                Explore {p.toLowerCase()}
+              </a>
+            </div>
+          ))}
+        </div>
+        <a href="/pricing" className="link pricinglink">
+          Compare all plan features
+        </a>
+      </section>
+      <section className="wrap faq">
+        <h2>Common questions</h2>
+        {faqs.map(([q, a]) => (
+          <details key={q}>
+            <summary className="row between">
+              {q}
+              <ChevronDown size={20} />
+            </summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </section>
+      <footer>
+        <div className="wrap row between">
+          <Brand />
+          <small>World 11 · v{version}</small>
+          <a href="/pricing">Pricing</a>
+          <a href="/demo#settings">Try settings</a>
+          <button className="link row" onClick={() => set(5)}>
+            <LockKeyhole size={16} /> Privacy
+          </button>
+        </div>
+      </footer>
+      {info >= 0 && (
+        <Modal
+          close={() => set(-1)}
+          title={features[info]?.[0] || "Privacy & data"}
+        >
+          {info === 5 ? (
+            <>
+              <p>
+                Supabase stores your logs and preferences. Your pilot
+                administrator sees names and activity dates. Your notes and
+                measurements are excluded from the dashboard. Database operators
+                can access stored records. Export or delete your journal in
+                Profile. Email delivery is off. The demo uses temporary sample
+                data.
+              </p>
+              <p>
+                Reward participation is optional. Only your alias, score and
+                rank are visible to other participants. Voice entry, when
+                enabled, uses your browser’s speech service, which may send
+                audio to its provider.
+              </p>
+            </>
+          ) : (
+            <>
+              <Art n={info} cls="bigart" />
+              <p>{features[info][2]}</p>
+              <a
+                className="btn wide"
+                href={"/demo#" + features[info][0].toLowerCase()}
+              >
+                Try in demo
+              </a>
+            </>
+          )}
+        </Modal>
+      )}
+    </main>
+  );
+}

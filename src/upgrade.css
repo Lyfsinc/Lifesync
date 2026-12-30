@@ -1,0 +1,786 @@
+:root {
+  --bg: #f7f7fc;
+  --surface: #fff;
+  --secondary: #f7f6fd;
+  --tone: #6640d9;
+  --read: #54506c;
+  --highlight: #eeebff;
+}
+html[data-color="Teal"] {
+  --tone: #05776f;
+  --purple: #07786e;
+}
+html[data-color="Ocean"] {
+  --tone: #0f64b0;
+  --purple: #1169be;
+}
+html[data-color="Berry"] {
+  --tone: #ab306f;
+  --purple: #af357b;
+}
+html[data-color="Indigo"] {
+  --tone: #434fb9;
+  --purple: #4554bc;
+}
+html[data-color="Sunset"] {
+  --tone: #b64926;
+  --purple: #b94923;
+}
+html[data-theme] {
+  --tint: color-mix(in srgb, var(--tone) 9%, var(--surface));
+  --highlight: var(--tint);
+  color: var(--ink);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111220;
+  --ink: #f4f2ff;
+  --muted: #b9bad2;
+  --line: #37384f;
+  --surface: #1d1f30;
+  --secondary: #26283c;
+  --read: #d0cee4;
+  --tone: #bda9ff;
+  --purple: #8055ed;
+  --shadow: 0 6px 18px #0001;
+}
+html[data-theme="dark"][data-color="Ocean"] {
+  --tone: #86caff;
+  --purple: #176db3;
+}
+html[data-theme="dark"][data-color="Teal"] {
+  --tone: #70deca;
+  --purple: #087a70;
+}
+html[data-theme="dark"][data-color="Berry"] {
+  --tone: #ffa0c6;
+  --purple: #b63977;
+}
+html[data-theme="dark"][data-color="Sunset"] {
+  --tone: #ffb596;
+  --purple: #b64b29;
+}
+html[data-theme="dark"][data-color="Indigo"] {
+  --tone: #b0bdff;
+  --purple: #5263be;
+}
+html[data-theme] .link,
+html[data-theme] .tag,
+html[data-theme] .actionGrid svg,
+html[data-theme] .pill svg,
+html[data-theme] .current,
+html[data-theme] .score span {
+  color: var(--tone);
+}
+html[data-theme] .btn:not(.second):hover {
+  background: color-mix(in srgb, var(--purple), black 12%);
+}
+html[data-theme] .dashbar nav button.current,
+.settingsnav button.current,
+.app-tools .current {
+  background: var(--tint);
+  color: var(--tone);
+}
+html[data-theme] .dash,
+html[data-theme] .setup,
+html[data-theme] .loading {
+  background: var(--bg);
+}
+html[data-theme] .seg .on {
+  color: var(--tone);
+}
+html[data-theme] .dashbar nav button svg,
+html[data-theme] .actionGrid svg,
+html[data-theme] .quickrow svg {
+  stroke-width: 2.25;
+}
+html[data-theme="dark"]
+  :is(
+    body,
+    header,
+    dialog,
+    .card,
+    .dashbar,
+    .dashbar nav,
+    .seg .on,
+    td:first-child,
+    th:first-child
+  ) {
+  background: var(--surface);
+  color: var(--ink);
+}
+html[data-theme="dark"]
+  :is(
+    .btn.second,
+    input,
+    select,
+    textarea,
+    .pill,
+    .choice,
+    .heroactions .btn.second,
+    .seg,
+    th,
+    .week span,
+    .histogram button > div
+  ) {
+  background-color: var(--secondary);
+  border-color: var(--line);
+  color: var(--ink);
+}
+html[data-theme="dark"] :is(.habit, p),
+html[data-theme="dark"]
+  :is(.dashbar nav button:not(.current), .seg button:not(.on)) {
+  color: var(--read);
+}
+html[data-theme="dark"] .habit.done {
+  color: var(--muted);
+}
+html[data-theme="dark"] :is(.selected, .week .chosen span, .award-selected) {
+  background: var(--purple);
+  color: white;
+}
+html[data-theme="dark"]
+  :is(
+    .pill:hover,
+    .habit:hover,
+    .actionGrid button:hover,
+    .history:hover,
+    .chartread,
+    .rankrow.self,
+    .btn.second:hover
+  ) {
+  background: var(--tint);
+  color: var(--tone);
+}
+html[data-theme="dark"]
+  :is(.metric, .tile, .round, .rewardbox, .prizehead, .hero, .todaypic) {
+  color: #201c40;
+}
+html[data-theme="dark"]
+  :is(.metric, .hero, .todaypic, .tile, .rewardbox, .prizehead)
+  :is(small, p, .link) {
+  color: #443b62;
+}
+html[data-theme="dark"] :is(.danger, [role="alert"]) {
+  color: #ff9cae;
+}
+html[data-theme="dark"] :is(.sticker, .editavatar .sticker) {
+  background: white;
+  mix-blend-mode: normal;
+  border-radius: 50%;
+}
+html[data-theme="dark"] .plans .card:nth-child(2) {
+  background: var(--secondary);
+}
+html[data-theme="dark"] .histogram i {
+  background: #6f679e;
+}
+html[data-theme="dark"] .histogram button[aria-pressed="true"] i {
+  background: var(--tone);
+}
+html[data-theme="dark"] .hero .btn.second svg {
+  color: var(--tone);
+}
+html[data-density="compact"] .dash :is(.card, .metric button) {
+  padding: 15px;
+}
+html[data-density="compact"] .dash .stack {
+  gap: 11px;
+}
+html[data-density="compact"] .todaypic {
+  padding-block: 18px;
+}
+html[data-density="compact"] .dashmain {
+  padding-top: 24px;
+}
+html[data-theme] .actionGrid button {
+  gap: 5px;
+  padding-block: 12px;
+  font-size: 0.95rem;
+}
+html[data-theme] .hero .eyebrow {
+  color: #5b36c3;
+}
+html[data-theme] .hero h1 span {
+  color: var(--purple);
+}
+.face,
+.sticker {
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+  max-width: 100%;
+}
+.sticker {
+  mix-blend-mode: multiply;
+}
+.face,
+.avatar .sticker {
+  border-radius: 50%;
+}
+.editavatar {
+  flex-direction: column;
+  align-items: start;
+  margin-bottom: 12px;
+  font-size: 0.89rem;
+  color: var(--tone);
+}
+.dash .app-tools {
+  gap: 12px;
+}
+.settings h1 {
+  margin-top: 12px;
+}
+.settingsgrid {
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.settingsnav {
+  padding: 12px;
+  display: grid;
+  gap: 5px;
+  position: sticky;
+  top: 12px;
+}
+.settingsnav button,
+.admin nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 13px;
+  padding: 14px;
+  color: var(--read);
+  font-weight: bold;
+}
+.settingsnav button:hover,
+.admin nav button:hover {
+  background: var(--tint);
+}
+.settingpanel {
+  padding: 30px;
+}
+.settingpanel p,
+.mailpref p,
+.notice,
+.samplecard small {
+  font-size: 0.95rem;
+}
+.settingpanel .row > div {
+  min-width: 0;
+}
+.modegrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.modegrid button {
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.modegrid button[aria-pressed="true"],
+.faces button[aria-pressed="true"],
+.artgrid button[aria-pressed="true"] {
+  border-color: var(--tone);
+  color: var(--tone);
+}
+.modegrid b {
+  justify-content: center;
+  gap: 7px;
+  font-size: 0.94rem;
+  padding: 10px;
+}
+.modescreen {
+  background: #e7e4f2;
+  height: 90px;
+  padding: 16px 17% 0;
+}
+.screen1 {
+  background: #303045;
+}
+.screen2 {
+  background: linear-gradient(90deg, #e7e4f2 50%, #303045 50%);
+}
+.modescreen > div {
+  background: #fff;
+  border-radius: 10px 10px 0 0;
+  height: 100%;
+  padding: 13px;
+  box-shadow: 0 6px 14px #33325020;
+}
+.screen1 > div {
+  background: #171824;
+}
+.screen2 > div {
+  background: linear-gradient(90deg, white 50%, #171824 50%);
+}
+.modescreen span,
+.modescreen i {
+  display: block;
+  width: 20px;
+  height: 20px;
+  background: var(--purple);
+  border-radius: 50%;
+  margin-bottom: 9px;
+}
+.modescreen i {
+  height: 5px;
+  width: 86%;
+  background: #9693a991;
+  border-radius: 3px;
+}
+.modescreen i:last-child {
+  width: 65%;
+}
+.swatch {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  margin: 4px;
+  color: white;
+}
+.swatch svg {
+  filter: drop-shadow(0 1px 2px #0007);
+}
+.swatch[aria-pressed="true"],
+.hue[aria-pressed="true"] .swatch {
+  outline: 2px solid var(--tone);
+  outline-offset: 3px;
+}
+.hue {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 62px;
+  flex: auto;
+  font-size: 0.875rem;
+}
+.switch {
+  width: 46px;
+  height: 27px;
+  border-radius: 60px;
+  background: #9193a8;
+  padding: 3px;
+  flex: none;
+}
+.switch i {
+  display: block;
+  height: 21px;
+  width: 21px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 5px #3334;
+  transition: transform 0.17s;
+}
+.switch[aria-checked="true"] {
+  background: var(--purple);
+}
+.switch[aria-checked="true"] i {
+  transform: translateX(19px);
+}
+.samplecard,
+.notice,
+.reminder {
+  background: var(--tint);
+  border-radius: 18px;
+  padding: 17px;
+}
+.samplecard > div {
+  flex: 1;
+}
+.samplecard small {
+  display: block;
+  margin-top: 3px;
+}
+.savebar {
+  position: sticky;
+  bottom: 12px;
+  padding: 14px 22px;
+  z-index: 2;
+}
+.savebar small {
+  font-size: 0.86rem;
+  margin: 0;
+}
+.faces,
+.artgrid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 9px;
+}
+.artgrid {
+  max-height: 420px;
+  overflow: auto;
+  padding: 3px;
+  scrollbar-width: thin;
+}
+.artgrid button,
+.faces button {
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 4px;
+  background: #fff;
+  overflow: hidden;
+}
+.artgrid .sticker,
+.faces .face {
+  width: 100%;
+  height: auto;
+}
+.artgrid button svg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  color: white;
+  background: var(--purple);
+  padding: 2px;
+  border-radius: 6px;
+}
+.faces button {
+  border-radius: 50%;
+  padding: 2px;
+}
+.artsearch {
+  border: 1px solid var(--line);
+  padding-left: 14px;
+  border-radius: 14px;
+  gap: 3px;
+  color: var(--muted);
+  min-width: 0;
+  background: var(--surface);
+}
+.artsearch input {
+  border: 0;
+  color: var(--ink);
+}
+.chip,
+.choiceart {
+  padding: 7px 12px;
+  font-weight: bold;
+  border-radius: 12px;
+  background: var(--secondary);
+  color: var(--read);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9rem;
+  border: 1px solid var(--line);
+}
+.chip.picked,
+.choiceart.picked,
+.chip:hover,
+.choiceart:hover {
+  background: var(--tint);
+  border-color: var(--tone);
+  color: var(--tone);
+}
+.choiceart {
+  padding: 6px 11px;
+}
+.reminder {
+  background: var(--secondary);
+}
+.reminder input,
+.reminder select {
+  background-color: var(--surface);
+}
+.mailpref {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.settings .quickrow {
+  gap: 10px;
+}
+.pricinglink {
+  display: inline-block;
+  margin-top: 27px;
+}
+.pricingtop {
+  background: linear-gradient(180deg, var(--tint), var(--surface));
+  padding: 48px 0;
+}
+.priceintro {
+  max-width: 800px;
+  text-align: center;
+  margin: auto;
+}
+.priceintro h1 {
+  font-size: clamp(2.7rem, 4.8vw, 4.6rem);
+  margin: 16px auto 12px;
+  letter-spacing: -0.06em;
+}
+.priceintro span,
+.pricing .plans svg,
+.pricefoot svg {
+  color: var(--tone);
+}
+.priceintro p {
+  font-size: 1.12rem;
+}
+.priceintro .eyebrow {
+  background: var(--surface);
+  color: var(--tone);
+}
+.pricing .plans {
+  margin-top: 44px;
+  gap: 22px;
+}
+.pricing .plans .card {
+  position: relative;
+  gap: 15px;
+  padding: 30px 28px;
+  background: var(--surface);
+}
+.pricing .plans .card:nth-child(2) {
+  border: 2px solid var(--purple);
+  box-shadow: 0 12px 45px #6047b31a;
+}
+.pricing .plans h2 {
+  margin: 0;
+  font-size: 1.58rem;
+}
+.pricing .plans .row {
+  margin: 6px 0;
+}
+.pricing .plans .btn {
+  margin: 4px 0;
+}
+.pricing .plans p {
+  font-size: 0.97rem;
+  margin: 0;
+}
+.cost {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.cost strong {
+  font-size: clamp(2rem, 3vw, 2.7rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+.savebadge {
+  position: absolute;
+  top: -16px;
+  right: 22px;
+  color: white;
+  background: var(--purple);
+  padding: 6px 14px;
+  border-radius: 24px;
+  font-size: 0.85rem;
+}
+.pricefine {
+  text-align: center;
+  margin-top: 28px;
+  font-size: 0.92rem;
+}
+.ptable {
+  padding: 20px 0 80px;
+  max-width: 980px;
+}
+.ptable p,
+.pricefoot {
+  margin: 14px 0 26px;
+}
+.pricing .tablewrap {
+  overflow: auto;
+}
+.pricing table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.pricing td,
+.pricing th {
+  border-bottom: 1px solid var(--line);
+  padding: 15px 10px;
+  white-space: nowrap;
+}
+.pricing th {
+  background: var(--tint);
+}
+@media (max-width: 1100px) {
+  .pricing .plans .card {
+    padding: 24px 18px;
+  }
+  .pricing .plans {
+    gap: 15px;
+  }
+  .dashbar nav button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 990px) {
+  .savebar {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  .settingsgrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .settingsnav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .settingsnav button {
+    padding: 9px 12px;
+    gap: 7px;
+    flex: auto;
+    justify-content: center;
+  }
+  .pricing .plans {
+    grid-template-columns: 1fr;
+    max-width: 490px;
+    margin: 36px auto;
+    gap: 32px;
+  }
+  .pricing .plans .card {
+    padding: 22px 28px;
+  }
+}
+@media (max-width: 620px) {
+  .settings .card {
+    padding: 17px;
+  }
+  .settingsnav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .settingsnav button {
+    flex-direction: column;
+    font-size: 0.83rem;
+    padding: 8px 0;
+    gap: 6px;
+  }
+  .settings .settingsnav {
+    padding: 7px;
+  }
+  .swatch {
+    width: 28px;
+    height: 28px;
+  }
+  .settings .quickrow {
+    gap: 6px;
+  }
+  .hue {
+    min-width: 26%;
+  }
+  .modegrid {
+    gap: 7px;
+  }
+  .modescreen {
+    height: 65px;
+    padding: 14px 10% 0;
+  }
+  .modescreen > div {
+    padding: 9px;
+  }
+  .modescreen span {
+    width: 14px;
+    height: 14px;
+    margin-bottom: 6px;
+  }
+  .modegrid b {
+    font-size: 0.82rem;
+    padding: 10px 1px;
+    gap: 4px;
+  }
+  .faces,
+  .artgrid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .settings .savebar {
+    padding: 13px;
+  }
+  .savebar small {
+    max-width: 52%;
+  }
+  .pricingtop {
+    padding: 36px 0;
+  }
+  .priceintro p {
+    font-size: 1rem;
+  }
+  .pricing .plans .card {
+    gap: 12px;
+  }
+  .ptable td {
+    font-size: 0.89rem;
+  }
+  .app-tools {
+    gap: 5px;
+  }
+  .editavatar b {
+    font-size: 0.8rem;
+  }
+  .dash .app-tools {
+    gap: 5px;
+  }
+}
+html[data-theme="dark"] .dash .todaypic p,
+html[data-theme="dark"] .landing .hero p,
+html[data-theme="dark"] .landing .tile p,
+html[data-theme="dark"] .dash .prizehead p,
+html[data-theme="dark"] .landing .rewardbox p,
+html[data-theme="dark"] .dash .prizehead .tag,
+html[data-theme="dark"] .landing .rewardbox .tag {
+  color: #393454;
+}
+html[data-theme="dark"] .landing header nav.open,
+html[data-theme="dark"] .landing .float {
+  background: var(--surface);
+}
+html[data-theme="dark"] .landing .float,
+html[data-theme="dark"] .landing .float strong {
+  color: var(--ink);
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #abaec7;
+}
+html[data-theme="dark"] .dash .prizehead.card {
+  background: linear-gradient(105deg, #eee8ff 20%, #fff1dd);
+  color: #201c40;
+}
+html[data-theme="dark"] .dash .prizehead .link {
+  color: #40356c;
+}
+html[data-theme="dark"] .dash .todaypic .btn.second:hover,
+html[data-theme="dark"] .landing .btn.second:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+.pricing .plans .card.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pricing .plans .card.stack > .row {
+  margin: 0;
+}
+.pricing .plans .card.stack > .cost {
+  margin-top: -5px;
+}
+.pricing .plans .card.stack > p {
+  margin-top: -5px;
+}
+@media (max-width: 620px) {
+  .pricing .plans .card.stack {
+    gap: 14px;
+  }
+  .pricing .ptable td {
+    padding: 12px 8px;
+  }
+}

@@ -1,0 +1,585 @@
+/* Shared palette for the marketing site, tracker, access screens and console. */
+html[data-theme] {
+  --soft: color-mix(in srgb, var(--tone) 7%, var(--surface));
+  --deep: color-mix(in srgb, var(--purple) 77%, #101027);
+  --middle: color-mix(in srgb, var(--tone) 40%, var(--surface));
+  --halo: color-mix(in srgb, var(--tone) 22%, transparent);
+  --bg: color-mix(in srgb, var(--tone) 4%, white);
+  --line: color-mix(in srgb, var(--tone) 13%, #f3f3f6);
+  --tint: color-mix(in srgb, var(--tone) 10%, var(--surface));
+  --secondary: var(--soft);
+  --shadow: 0 8px 30px color-mix(in srgb, var(--tone) 6%, transparent);
+  color-scheme: light;
+  accent-color: var(--purple);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: color-mix(in srgb, var(--tone) 4%, #0d1019);
+  --surface: color-mix(in srgb, var(--tone) 5%, #181b26);
+  --line: color-mix(in srgb, var(--tone) 17%, #242837);
+  --shadow: 0 10px 30px #0002;
+}
+body,
+header,
+.card,
+.dashbar,
+dialog {
+  background: var(--surface);
+  color: var(--ink);
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline-color: var(--tone);
+}
+html[data-theme] :is(input, select, textarea):focus {
+  border-color: var(--tone);
+  box-shadow: 0 0 0 3px var(--halo);
+}
+html[data-theme] .btn:not(.second) {
+  box-shadow: 0 6px 16px var(--halo);
+}
+html[data-theme] .btn.second {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+html[data-theme] .btn.second:hover {
+  background: var(--soft);
+  color: var(--tone);
+}
+html[data-theme]
+  :is(
+    .demoBar,
+    .dashbar nav button:hover,
+    .avatar,
+    .pill:hover,
+    .week button span,
+    .pill,
+    .habit:hover,
+    .actionGrid button:hover,
+    .landing .plans .card:nth-child(2),
+    .chartread,
+    .seg,
+    .chip,
+    .admin .adminbottom
+  ) {
+  background: var(--soft);
+  color: var(--tone);
+}
+html[data-theme] .week button.chosen span,
+html[data-theme] button.pill.selected,
+html[data-theme] button.choice.selected {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}
+html[data-theme] .pill.selected svg {
+  color: inherit;
+}
+html[data-theme] .week button.chosen span {
+  box-shadow: 0 0 0 2px var(--middle);
+}
+html[data-theme] .rating .on,
+html[data-theme] .metric:hover {
+  box-shadow: 0 0 0 2px var(--tone);
+}
+html[data-theme]
+  :is(
+    .picked,
+    .chip.picked,
+    .choiceart.picked,
+    .history:hover,
+    .actions:hover
+  ) {
+  background: var(--tint);
+  border-color: var(--tone);
+  color: var(--tone);
+}
+html[data-theme] .seg .on {
+  background: var(--surface);
+  color: var(--tone);
+}
+html[data-theme] .seg button:not(.on) {
+  color: var(--read);
+}
+html[data-theme] .track {
+  background: color-mix(in srgb, var(--tone) 16%, var(--surface));
+}
+html[data-theme] .histogram button > div {
+  background: var(--soft);
+}
+html[data-theme] .histogram button i:not(.gap) {
+  background: var(--middle);
+}
+html[data-theme]
+  .histogram
+  button:is([aria-pressed="true"], :hover)
+  i:not(.gap) {
+  background: var(--tone);
+}
+html[data-theme] .histogram i.gap {
+  background: var(--line);
+}
+html[data-theme] .columns i {
+  background: linear-gradient(var(--tone), var(--middle));
+}
+html[data-theme] .incomechart button:disabled > div {
+  background: var(--tone);
+}
+html[data-theme] .incomechart button > div.loss {
+  background: #c64368;
+}
+html[data-theme] .dash .todaypic {
+  background-image:
+    linear-gradient(
+      90deg,
+      var(--tint) 12%,
+      color-mix(in srgb, var(--tint) 93%, transparent) 32%,
+      transparent 78%
+    ),
+    url("/valley.webp");
+  color: var(--ink);
+}
+html[data-theme] .dash .todaypic p {
+  color: var(--read);
+  max-width: 50%;
+}
+html[data-theme] .dash .prizehead.card,
+html[data-theme] .landing .rewardbox {
+  background: linear-gradient(110deg, var(--tint) 24%, var(--soft));
+  color: var(--ink);
+}
+html[data-theme] .dash .prizehead :is(.tag, .link),
+html[data-theme] .landing .rewardbox .tag {
+  color: var(--tone);
+}
+html[data-theme] .dash .prizehead.card p,
+html[data-theme] .landing .rewardbox p {
+  color: var(--read);
+}
+html[data-theme] .landing .hero {
+  background: var(--soft);
+  color: var(--ink);
+}
+html[data-theme] .landing .hero .eyebrow {
+  color: var(--tone);
+  background: var(--tint);
+}
+html[data-theme] .hero .intro h1 span,
+html[data-theme] .landing .hero .heroactions .second svg {
+  color: var(--tone);
+}
+html[data-theme] .landing .hero .intro p {
+  color: var(--read);
+}
+html[data-theme] .hero .landscape {
+  background-image:
+    linear-gradient(
+      90deg,
+      var(--soft),
+      color-mix(in srgb, var(--soft) 94%, transparent) 25%,
+      transparent 64%
+    ),
+    url("/sunrise.webp");
+}
+html[data-theme] .hero .float b {
+  background: var(--tint);
+  color: var(--tone);
+}
+html[data-theme] .demoBar {
+  background: var(--tint);
+}
+html[data-theme] .metric.tint0,
+html[data-theme] .tile.tint0 {
+  background: var(--tint);
+  color: var(--ink);
+}
+html[data-theme] .metric.tint0 small,
+html[data-theme] .tile.tint0 p {
+  color: var(--read);
+}
+html[data-theme="dark"] :is(.metric, .tile):not(.tint0) {
+  background: color-mix(in srgb, var(--metric-color) 15%, var(--surface));
+  color: var(--ink);
+}
+.tint1 {
+  --metric-color: #839dff;
+}
+.tint2 {
+  --metric-color: #3cbbfb;
+}
+.tint3 {
+  --metric-color: #ff9d59;
+}
+.tint4 {
+  --metric-color: #36c38d;
+}
+html[data-theme="dark"] :is(.metric, .tile):not(.tint0) :is(small, p) {
+  color: var(--read);
+}
+html[data-theme] .dash .metric .track {
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+html[data-theme] .dash .metric .track > div {
+  background: var(--tone);
+}
+html[data-theme] .dashbar nav button.current,
+html[data-theme] .settingsnav button.current,
+html[data-theme] .admin nav button.current,
+html[data-theme] .app-tools .current {
+  background: var(--tint);
+  color: var(--tone);
+}
+html[data-theme] :is(.boardtop, .heading, .controls, .gateFoot) {
+  flex-wrap: wrap;
+}
+html[data-theme] .boardtop {
+  gap: 10px;
+  padding-block: 11px;
+}
+html[data-theme] .boardtop .row {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+html[data-theme] .rankrow strong {
+  color: var(--tone);
+}
+html[data-theme] .dashbar nav,
+html[data-theme] dialog,
+html[data-theme] td:first-child {
+  background: var(--surface);
+}
+html[data-theme]
+  :is(.settingsnav button, .app-tools button, .dashbar button, .hue) {
+  min-height: 42px;
+}
+html[data-theme] .hue[aria-pressed="true"] {
+  color: var(--tone);
+  font-weight: 700;
+}
+html[data-theme] .quickrow .swatch svg {
+  color: #fff;
+}
+html[data-theme] .savebar {
+  box-shadow: 0 6px 24px var(--halo);
+}
+html[data-theme] .dash .savebar:has(.btn:disabled) {
+  position: static;
+}
+html[data-theme] .settings :is(.settingsnav, .savebar) {
+  border-color: var(--line);
+}
+html[data-theme] .toast {
+  background: var(--deep);
+  color: #fff;
+}
+html[data-theme] .tablewrap {
+  max-width: 100%;
+}
+html[data-theme] .tablewrap th {
+  background: var(--soft);
+}
+html[data-theme] .histogram small {
+  color: var(--read);
+}
+html[data-theme] .choiceart img,
+html[data-theme] .sticker {
+  flex-shrink: 0;
+}
+html[data-theme] .brand svg {
+  flex-shrink: 0;
+}
+.gate {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(440px, 46%) 1fr;
+  background: var(--surface);
+}
+.gatePanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+  padding: clamp(28px, 4vw, 80px) clamp(34px, 6vw, 120px);
+}
+.gatePanel > .brand {
+  align-self: flex-start;
+}
+.gateInner {
+  width: min(100%, 423px);
+  margin: auto;
+}
+.gateInner h1 {
+  font-size: clamp(2.1rem, 3.7vw, 3.6rem);
+  letter-spacing: -0.06em;
+  line-height: 1.08;
+  margin: 20px 0 12px;
+}
+.gateInner p {
+  color: var(--read);
+  line-height: 1.6;
+}
+.pilotLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--tint);
+  color: var(--tone);
+  font-weight: 700;
+  font-size: 0.89rem;
+  padding: 7px 13px;
+  border-radius: 24px;
+}
+.gateInner form {
+  margin: 29px 0 20px;
+}
+.gateInput {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 0 11px 0 15px;
+  margin-top: 8px;
+  color: var(--muted);
+  background: var(--soft);
+}
+.gateInput:focus-within {
+  border-color: var(--tone);
+  box-shadow: 0 0 0 3px var(--halo);
+}
+html[data-theme] .gate .gateInput input,
+html[data-theme] .gate .gateInput input:focus {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  outline: none;
+  padding: 13px 0;
+  margin: 0;
+  color: var(--ink);
+}
+.gateInner details {
+  border: none;
+  padding: 8px 0;
+  font-size: 0.9rem;
+}
+.gateInner details summary {
+  color: var(--tone);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.gateInner details p {
+  font-size: 0.96rem;
+  margin-top: 10px;
+}
+.gateFoot {
+  color: var(--muted);
+  font-size: 0.89rem;
+}
+.gateFoot a:hover {
+  color: var(--tone);
+  text-decoration: underline;
+}
+.gateArt {
+  margin: 20px 20px 20px 0;
+  display: flex;
+  align-items: end;
+  padding: 5vw;
+  border-radius: 32px;
+  background:
+    linear-gradient(0deg, #181135ba, transparent 48%),
+    url("/sunrise.webp") 85% center/cover;
+  color: white;
+}
+.gateArt b {
+  display: inline-block;
+  letter-spacing: 0.08em;
+  font-size: 0.86rem;
+  text-transform: uppercase;
+}
+.gateArt h2 {
+  font-size: clamp(2.1rem, 4vw, 4.8rem);
+  letter-spacing: -0.065em;
+  margin: 13px 0;
+}
+.gateArt span {
+  font-size: 1.13rem;
+}
+@media (max-width: 900px) {
+  .gate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gatePanel {
+    padding: 28px max(6vw, 20px) 24px;
+    gap: 24px;
+  }
+  .gateArt {
+    display: none;
+  }
+  .gatePanel:before {
+    content: "";
+    background: url("/valley.webp") center 55% / cover;
+    height: clamp(80px, 15vh, 160px);
+    border-radius: 20px;
+  }
+  .gatePanel > .brand {
+    order: -1;
+  }
+  .gateInner h1 {
+    margin: 14px 0 8px;
+  }
+  .gateInner form {
+    gap: 15px;
+    margin: 20px 0 9px;
+  }
+  html[data-theme] .boardtop .row {
+    gap: 12px;
+    font-size: 0.92rem;
+  }
+  html[data-theme] .dash .todaypic p {
+    max-width: 80%;
+  }
+}
+@media (max-width: 720px) {
+  .brand svg {
+    width: 32px;
+    height: 34px;
+  }
+  html[data-theme] .hero .landscape {
+    background-image:
+      linear-gradient(var(--soft), transparent 28%), url("/sunrise.webp");
+  }
+  html[data-theme] .dash .todaypic {
+    background-image:
+      linear-gradient(
+        90deg,
+        var(--tint),
+        color-mix(in srgb, var(--tint) 90%, transparent) 49%,
+        transparent 96%
+      ),
+      url("/valley.webp");
+  }
+  html[data-theme] .dash .todaypic p {
+    max-width: 94%;
+  }
+  .gateFoot {
+    gap: 9px;
+    font-size: 0.85rem;
+  }
+  .gatePanel {
+    min-width: 0;
+  }
+  .gateInner {
+    min-width: 0;
+  }
+  .gateInner label {
+    font-size: 0.94rem;
+  }
+  .gatePanel .brand {
+    font-size: 1.3rem;
+  }
+  .gateInput input {
+    font-size: 1rem;
+  }
+  .gateInput .icon {
+    width: 36px;
+  }
+  .boardtop small {
+    font-size: 0.85rem;
+  }
+  .dashbar nav button {
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 380px) {
+  .dashbar nav button {
+    font-size: 0.7rem;
+  }
+  .gatePanel {
+    padding: 16px;
+  }
+  .gateFoot {
+    font-size: 0.81rem;
+  }
+  .gateInner form {
+    gap: 10px;
+  }
+  .gateInner h1 {
+    font-size: 2rem;
+  }
+  .gatePanel:before {
+    height: 80px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *:before,
+  *:after {
+    animation-duration: 0s !important;
+    transition: none !important;
+  }
+}
+html[data-theme="dark"] .art {
+  mix-blend-mode: normal;
+  background: #fff;
+  border-radius: 50%;
+  padding: 4px;
+}
+html[data-theme="dark"] .tile .art {
+  width: min(58%, 112px);
+  margin-block: 14px;
+}
+html[data-theme="dark"] .rewardbox .art {
+  width: min(82%, 250px);
+}
+html[data-theme="dark"] .dash .metric .art {
+  border-radius: 46%;
+  padding: 2px;
+}
+html[data-theme] .week button:disabled {
+  opacity: 0.7;
+}
+html[data-theme] .week button:disabled span {
+  color: var(--muted);
+}
+html[data-theme] .week .chosen span {
+  color: white;
+  background: var(--purple);
+}
+html[data-theme] .dash .actionGrid button:focus-visible {
+  outline: 3px solid var(--tone);
+}
+@media (min-width: 721px) {
+  html[data-theme="dark"] .hero .landscape {
+    background-image:
+      linear-gradient(
+        90deg,
+        var(--soft),
+        color-mix(in srgb, var(--soft) 90%, transparent) 30%,
+        transparent 66%
+      ),
+      url("/sunrise.webp");
+  }
+}
+@media (max-width: 720px) {
+  .gatePanel:before {
+    order: 0;
+  }
+  .gatePanel > .brand {
+    order: -1;
+  }
+  .gateInner {
+    margin: 0 auto;
+  }
+  .gatePanel {
+    justify-content: center;
+  }
+  .gatePanel .gateFoot {
+    margin-top: auto;
+  }
+}

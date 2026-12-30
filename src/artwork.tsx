@@ -85,18 +85,8 @@ import * as adventurer from "@dicebear/adventurer";
 import { useState } from "react";
 import { Check, Search } from "lucide-react";
 import { type Options, type AvatarConfig } from "./model";
-export function Sticker({ n, size = 48 }: { n: number; size?: number }) {
-  return (
-    <img
-      className="sticker"
-      src={"/art/" + String(n).padStart(2, "0") + ".webp"}
-      width={size}
-      height={size}
-      alt=""
-      loading="lazy"
-    />
-  );
-}
+import { Sticker } from "./sticker";
+export { Sticker };
 export function Face({ v, size = 48 }: { v: AvatarConfig; size?: number }) {
   const hair =
     (v.style <= 19 ? "short" : "long") +

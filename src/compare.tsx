@@ -158,8 +158,8 @@ export function Compare({
       {level < 2 && (
         <a href="/pricing" className="notice">
           {level
-            ? "Compare up to 4 periods. Annual and Lifetime include 12."
-            : "Your Starter plan shows one period. Upgrade for comparisons and CSV."}
+            ? "Compare up to 4 periods. Pro includes 12."
+            : "Your Free plan shows one period. Upgrade for comparisons and CSV."}
         </a>
       )}
       <div className="card stack">

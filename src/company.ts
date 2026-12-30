@@ -1,4 +1,11 @@
-import { membership, nowIST, period, shift, type MemberTier } from "./model";
+import {
+  plans,
+  membership,
+  nowIST,
+  period,
+  shift,
+  type MemberTier,
+} from "./model";
 export type Account = MemberTier & {
   uid: string;
   role?: string;
@@ -40,10 +47,13 @@ export type CompanyData = {
 export const money = (n: number) => "₹" + n.toLocaleString("en-IN");
 export const prevMonth = (m: string) => shift(m + "-01", -1).slice(0, 7);
 export function nextExpiry(tier: string, created: number, now: number) {
-  if (!["Monthly", "Annual"].includes(tier)) return null;
+  if (!plans.includes(tier)) return null;
   const start = new Date(Math.max(created + 604800000, now) + 19800000);
   const d = start.getUTCDate();
-  start.setUTCMonth(start.getUTCMonth() + (tier === "Annual" ? 12 : 1), 1);
+  start.setUTCMonth(
+    start.getUTCMonth() + (tier.endsWith("Annual") ? 12 : 1),
+    1,
+  );
   const end = new Date(start);
   end.setUTCMonth(end.getUTCMonth() + 1, 0);
   start.setUTCDate(Math.min(d, end.getUTCDate()));
@@ -56,9 +66,7 @@ export function statistics(d: CompanyData) {
   const retained = eligible.length
     ? Math.round((100 * returning.length) / eligible.length)
     : null;
-  const paid = d.users.filter((u) =>
-    ["Monthly", "Annual", "Lifetime"].includes(membership(u).name),
-  );
+  const paid = d.users.filter((u) => plans.includes(membership(u).name));
   const spent = d.grants.reduce((sum, g) => sum + g.value_inr * g.quantity, 0);
   const net = d.receipts.reduce((sum, r) => sum + r.amount, 0);
   return {
@@ -116,7 +124,7 @@ export function sampleCompany(month: string): CompanyData {
     name,
     uid: "person-" + i,
     alias: aliases[i],
-    tier: ["Annual", "Monthly", "Lifetime", "Starter"][i % 4],
+    tier: [...plans, "Free"][i % 5],
     created: i === 15 ? now - 86400000 : now - 86400000 * (440 - i * 7),
     expires: i % 4 < 2 ? now + 86400000 * (23 + i) : null,
     paused: 0,
@@ -128,7 +136,7 @@ export function sampleCompany(month: string): CompanyData {
   }));
   const receipts = users
     .slice(0, 10)
-    .filter((u) => u.tier !== "Starter")
+    .filter((u) => u.tier !== "Free")
     .map((u, i) => ({
       kind: "Payment",
       tier: u.tier,
@@ -136,7 +144,7 @@ export function sampleCompany(month: string): CompanyData {
         +new Date(base + "T03:00:00Z") +
         Math.min(i * 2, Number(nowIST().slice(-2)) - 1) * 86400000,
       member: u.uid,
-      amount: u.tier === "Monthly" ? 199 : u.tier === "Annual" ? 1499 : 3999,
+      amount: [99, 799, 199, 1499][plans.indexOf(u.tier)],
       ref: "DEMO-" + month + "-" + i,
     }));
   const income = Array.from({ length: 6 }, (_, i) => ({

@@ -1,168 +1,120 @@
-"use client";
-import { Check, ShieldCheck, CalendarDays } from "lucide-react";
+import { useState } from "react";
+import { Check, ArrowRight, ArrowLeft, CalendarDays } from "lucide-react";
 import { Brand, prices } from "../ui";
-import { Sticker } from "../artwork";
-import { version } from "../model";
-const features = [
+import { Sticker } from "../sticker";
+const offers = [
   [
-    "Daily logs, habits & rewards",
-    "Included",
-    "Included",
-    "Included",
-    "Included",
+    "Free",
+    "Build your routine",
+    "3 custom habits",
+    "Two weeks of comparisons",
+    "Basic insights & one reminder",
   ],
-  ["Light, dark & system mode", "Included", "Included", "Included", "Included"],
-  ["Accent colours", "1", "6", "6", "6"],
   [
-    "Cartoon avatar & illustrations",
-    "Included",
-    "Included",
-    "Included",
-    "Included",
+    "Plus",
+    "Find your patterns",
+    "Unlimited habits",
+    "12 months of comparisons",
+    "Weekly digest & three reminders",
+    "All themes & illustrations",
   ],
-  ["Reminders", "1", "3", "8", "8"],
-  ["Performance periods", "1", "4", "12", "12"],
   [
-    "Email options",
-    "Newsletter",
-    "+ Weekly",
-    "+ Monthly & annual",
-    "+ Monthly & annual",
+    "Pro",
+    "See the whole picture",
+    "Everything in Plus",
+    "Full comparison history",
+    "Monthly & annual digests",
+    "Eight reminders & PDF reports",
   ],
-  ["Data exports", "JSON", "JSON & CSV", "JSON & CSV", "JSON & CSV"],
 ];
+export function PlanCards() {
+  const [year, set] = useState(false);
+  return (
+    <div className="planGroup">
+      <div className="periodToggle" aria-label="Billing frequency" role="group">
+        {["Monthly", "Annual"].map((x, i) => (
+          <button key={x} aria-pressed={year === !!i} onClick={() => set(!!i)}>
+            {x}
+          </button>
+        ))}
+      </div>
+      <div className="plans">
+        {offers.map(([name, intro, ...items], i) => {
+          const [plan, price, basis] = prices[i ? i * 2 - 1 + Number(year) : 0];
+          return (
+            <article key={name} className="card tierCard">
+              <div className="row between">
+                <Sticker n={[12, 49, 55][i]} size={58} />
+                {i === 1 && <b className="tag">Best value</b>}
+              </div>
+              <h3>{name}</h3>
+              <p>{intro}</p>
+              <div className="rate">
+                <strong>{price}</strong> {basis}
+              </div>
+              {year && i > 0 && (
+                <small>Save {i === 1 ? "₹389" : "₹889"} a year</small>
+              )}
+              <ul>
+                {["Daily tracking & challenges", ...items].map((x) => (
+                  <li key={x}>
+                    <Check size={17} />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+              <a
+                className={"btn " + (i === 1 ? "" : "second")}
+                onClick={() => sessionStorage.setItem("lifesync-plan", plan)}
+                href={"/start?plan=" + encodeURIComponent(plan)}
+              >
+                Choose {name}
+                <ArrowRight size={17} />
+              </a>
+            </article>
+          );
+        })}
+      </div>
+      <p className="priceFoot">
+        Choose a preference for launch. No card or payment required.
+      </p>
+    </div>
+  );
+}
 export default function Pricing() {
   return (
     <main className="landing pricing">
       <header>
         <div className="wrap row between">
           <Brand />
-          <nav>
-            <a href="/#features">Features</a>
-            <a href="/#performance">Performance</a>
-            <a href="/#rewards">Rewards</a>
-            <a className="link" aria-current="page" href="/pricing">
-              Pricing
-            </a>
-          </nav>
           <div className="row login">
             <a href="/login">Log in</a>
-            <a href="/start" className="btn">
-              Pilot access
+            <a className="btn" href="/app">
+              My tracker
             </a>
           </div>
         </div>
       </header>
-      <div className="pricingtop">
-        <div className="wrap">
-          <div className="priceintro">
-            <div className="eyebrow">
-              <CalendarDays size={18} /> Launch plans · 7 days free
-            </div>
-            <h1>
-              Find your <span>rhythm.</span>
-            </h1>
-            <p>
-              World 11 testers keep full access for the entire pilot. Prices
-              below are for the future launch.
-            </p>
+      <section className="wrap pricingStage">
+        <div className="priceintro">
+          <div className="eyebrow">
+            <CalendarDays size={18} />7 days of Pro at launch
           </div>
-          <div className="plans">
-            {prices.map(([p, price, n], i) => (
-              <article key={p} className="card stack">
-                {i === 1 && <b className="savebadge">Save 37%</b>}
-                <div className="row">
-                  <Sticker n={[73, 67, 71][i]} size={70} />
-                  <h2>{p}</h2>
-                </div>
-                <div className="cost">
-                  <strong>{price}</strong> {n}
-                </div>
-                <p>
-                  {
-                    [
-                      "Try a routine one month at a time.",
-                      "Build a full year of progress.",
-                      "Pay once for ongoing access.",
-                    ][i]
-                  }
-                </p>
-                <a
-                  className={"btn wide " + (i === 1 ? "" : "second")}
-                  href={"/start?plan=" + p}
-                  onClick={() => sessionStorage.setItem("lifesync-plan", p)}
-                >
-                  Choose {p.toLowerCase()}
-                </a>
-                <div>
-                  {[
-                    i ? "Compare 12 periods" : "Compare 4 periods",
-                    i ? "8 daily reminders" : "3 daily reminders",
-                    i
-                      ? "Weekly, monthly & annual digests"
-                      : "Weekly progress digest",
-                    "All six accent colours",
-                    "CSV and JSON exports",
-                  ].map((t) => (
-                    <div key={t} className="row">
-                      <Check size={18} />
-                      {t}
-                    </div>
-                  ))}
-                </div>
-              </article>
-            ))}
-          </div>
-          <p className="pricefine">
-            Preview prices in INR. Your selection saves a preference. Live
-            checkout and email delivery are pending setup.
+          <h1>
+            Find your <span>rhythm.</span>
+          </h1>
+          <p>
+            All five pilot members have full access for free. Compare future
+            plans in Indian rupees.
           </p>
         </div>
-      </div>
-      <div className="wrap ptable">
-        <h2>Compare plans</h2>
-        <p>
-          The future launch includes a seven-day trial followed by free Starter.
-          World 11 pilot accounts have no trial deadline.
-        </p>
-        <div className="tablewrap">
-          <table>
-            <thead>
-              <tr>
-                {[
-                  "Features",
-                  "Starter · ₹0",
-                  "Monthly",
-                  "Annual",
-                  "Lifetime",
-                ].map((n) => (
-                  <th key={n}>{n}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {features.map((row) => (
-                <tr key={row[0]}>
-                  {row.map((t, i) => (
-                    <td key={i}>{t}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <PlanCards />
+        <div className="priceFoot">
+          <a href="/" className="link">
+            <ArrowLeft size={16} /> Back to LifeSync
+          </a>
         </div>
-        <div className="pricefoot row">
-          <ShieldCheck />
-          You can export or delete your data on every plan.
-        </div>
-      </div>
-      <footer>
-        <div className="wrap row between">
-          <Brand />
-          <a href="/demo#settings">Explore the demo</a>
-          <small>LifeSync v{version}</small>
-        </div>
-      </footer>
+      </section>
     </main>
   );
 }

@@ -11,7 +11,8 @@ import {
   Plus,
   ChevronDown,
 } from "lucide-react";
-import { Art, Brand, prices } from "./ui";
+import { PlanCards } from "./pricing/page";
+import { Art, Brand } from "./ui";
 import { Modal } from "./modal";
 import { version } from "./model";
 const features = [
@@ -48,7 +49,7 @@ const faqs = [
   ],
   [
     "What does LifeSync track automatically?",
-    "The web app tracks in-app timers, activity during supported walk sessions, habit counts and progress over time. It cannot silently read your phone’s screen time, sleep, or all-day steps. Enter these totals yourself.",
+    "The web app tracks in-app timers, activity during supported walk sessions, habit counts and progress over time. It cannot silently read your phone’s screen time, sleep, or all-day steps. Connect a supported source when available, import a CSV or enter totals yourself.",
   ],
   [
     "Who can see my entries?",
@@ -110,7 +111,7 @@ export default function Landing() {
         <div className="wrap">
           <div className="intro">
             <div className="eyebrow">
-              <Activity size={18} strokeWidth={2.4} /> World 11 · Private pilot
+              <Activity size={18} strokeWidth={2.4} /> World 13 · Private pilot
             </div>
             <h1>
               Your wellness,
@@ -239,34 +240,7 @@ export default function Landing() {
         <p>
           Launch pricing preview. All five testers have full access for free.
         </p>
-        <div className="plans">
-          {prices.map(([p, price, n]) => (
-            <div className="card" key={p}>
-              <h3>{p}</h3>
-              <h2>{price}</h2>
-              <p>{n}</p>
-              {[
-                "All wellness logs",
-                p === "Monthly"
-                  ? "Compare up to 4 periods"
-                  : "Compare up to 12 periods",
-                "Monthly reward challenges",
-              ].map((l) => (
-                <div key={l} className="row">
-                  <Check color="var(--tone)" size={18} />
-                  {l}
-                </div>
-              ))}
-              <a
-                href={"/start?plan=" + p}
-                onClick={() => sessionStorage.setItem("lifesync-plan", p)}
-                className={"wide btn " + (p === "Annual" ? "" : "second")}
-              >
-                Explore {p.toLowerCase()}
-              </a>
-            </div>
-          ))}
-        </div>
+        <PlanCards />
         <a href="/pricing" className="link pricinglink">
           Compare all plan features
         </a>
@@ -286,7 +260,7 @@ export default function Landing() {
       <footer>
         <div className="wrap row between">
           <Brand />
-          <small>World 11 · v{version}</small>
+          <a href="/privacy">Privacy</a><small>World 13 · v{version}</small>
           <a href="/pricing">Pricing</a>
           <a href="/demo#settings">Try settings</a>
           <button className="link row" onClick={() => set(5)}>

@@ -139,6 +139,7 @@ function calendarFile(r: Reminder) {
   ];
   download(lines.join("\r\n"), "lifesync-reminder.ics", "text/calendar");
 }
+import { PushSettings } from "./connections";
 export function ReminderListener({ settings }: { settings: Options }) {
   const [due, set] = useState<string[]>([]);
   useEffect(() => {
@@ -166,10 +167,11 @@ export function ReminderListener({ settings }: { settings: Options }) {
           localStorage.getItem("ls-alerts") === "1"
         ) {
           try {
-            new Notification("LifeSync", {
-              body: r.label,
-              icon: "/favicon.svg",
-            });
+            if (!localStorage.getItem("ls-background"))
+              new Notification("LifeSync", {
+                body: "Time for your check-in.",
+                icon: "/favicon.svg",
+              });
           } catch {}
         }
       }
@@ -247,6 +249,7 @@ export function Settings({
       theme: next.theme,
       color: next.color,
       compact: next.compact,
+      widgets: next.widgets,
     })
       .catch((e) => {
         if (rev === appearanceRev.current) {
@@ -256,6 +259,7 @@ export function Settings({
             theme: value.theme,
             color: value.color,
             compact: value.compact,
+            widgets: value.widgets,
           }));
         }
       })
@@ -428,6 +432,39 @@ export function Settings({
                     value={o.compact}
                     change={(compact) => appearance({ compact })}
                   />
+                </div>
+                <h3>Today widgets</h3>
+                <p>
+                  {profile.mode === "Lite"
+                    ? "Switch to Standard or Advanced in your profile to display widgets."
+                    : "Select up to four. Deselect and add again to change the order."}
+                </p>
+                <div className="widgetControl">
+                  {["steps", "sleep", "water", "mood", "active"].map((k, i) => {
+                    const n = o.widgets.indexOf(k);
+                    return (
+                      <button
+                        key={k}
+                        aria-pressed={n >= 0}
+                        disabled={
+                          n >= 0
+                            ? o.widgets.length === 1
+                            : o.widgets.length >= 4
+                        }
+                        onClick={() =>
+                          appearance({
+                            widgets:
+                              n >= 0
+                                ? o.widgets.filter((w) => w !== k)
+                                : [...o.widgets, k],
+                          })
+                        }
+                      >
+                        <span>{n >= 0 ? n + 1 : "+"}</span>
+                        {["Steps", "Sleep", "Water", "Mood", "Activity"][i]}
+                      </button>
+                    );
+                  })}
                 </div>
                 <div className="samplecard row">
                   <Sticker n={16} size={72} />
@@ -642,9 +679,9 @@ export function Settings({
                   </b>
                 </div>
                 <p>
-                  Pick times in India time (IST). Alerts work while LifeSync is
-                  open. For reminders when it’s closed, add each one to your
-                  phone calendar.
+                  Pick times in India time (IST). Save changes before leaving.
+                  Enable background alerts or add reminders to your calendar for
+                  delivery when the page is closed.
                 </p>
                 {o.reminders.map((r, i) => (
                   <div key={i} className="reminder stack">
@@ -732,7 +769,7 @@ export function Settings({
                 ) : null}
                 <div className="row between">
                   <div>
-                    <b>Browser notifications</b>
+                    <b>Alerts while the page is open</b>
                     <p>
                       Optional on this device. Calendar events are separate
                       copies.
@@ -745,6 +782,7 @@ export function Settings({
                   />
                 </div>
                 {feedback && <small>{feedback}</small>}
+                <PushSettings demo={demo} />
               </>
             )}
             {tab === "Email" && (

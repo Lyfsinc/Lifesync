@@ -32,7 +32,7 @@ import "../tracker.css";
 import "./console.css";
 const pages = ["Overview", "Members", "Revenue", "Retention", "Rewards"];
 const icons = [LayoutDashboard, UsersRound, BadgeIndianRupee, Repeat2, Trophy];
-const names = ["Starter", "Monthly", "Annual", "Lifetime"];
+const names = ["Free", ...plans];
 const actionTitle: Record<string, string> = {
   budget: "Set reward budget",
   receipt: "Record transaction",
@@ -61,7 +61,7 @@ export default function Company({ demo = false }: { demo?: boolean }) {
   const [query, Q] = useState(""),
     [filter, F] = useState("All plans"),
     [member, U] = useState(""),
-    [plan, T] = useState("Monthly"),
+    [plan, T] = useState(plans[0]),
     [amount, A] = useState(""),
     [reference, R] = useState(""),
     [kind, K] = useState("Payment");
@@ -179,7 +179,7 @@ export default function Company({ demo = false }: { demo?: boolean }) {
     open(action);
     U(u?.uid || d.users[0]?.uid || "");
     A(action === "budget" ? String(d.budget) : action === "award" ? "0" : "");
-    T(u?.tier || "Monthly");
+    T(u?.tier || plans[0]);
     K("Payment");
     R("");
     B("");

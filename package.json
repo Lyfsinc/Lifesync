@@ -1,12 +1,12 @@
 {
-  "name": "lifesync-world-11",
+  "name": "lifesync-world-13",
   "private": true,
-  "version": "55.0.0",
+  "version": "57.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "test": "node --test tests/*.mjs",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node shell.mjs",
     "preview": "vite preview"
   },
   "engines": {

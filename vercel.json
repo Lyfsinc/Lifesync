@@ -32,6 +32,22 @@
     {
       "source": "/pricing",
       "destination": "/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/reset",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/forgot",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/health/callback",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -53,6 +69,15 @@
         {
           "key": "X-Frame-Options",
           "value": "DENY"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
         }
       ]
     }

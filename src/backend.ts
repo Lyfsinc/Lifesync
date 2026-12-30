@@ -7,6 +7,7 @@ export const client = createClient(
   {
     auth: {
       detectSessionInUrl: false,
+      flowType: "pkce",
       persistSession: true,
       autoRefreshToken: true,
       storageKey: "lifesync-world11",
@@ -17,6 +18,15 @@ export function settingsOf(value: Partial<Options> | null) {
   return {
     ...defaults,
     ...value,
+    widgets:
+      Array.isArray(value?.widgets) &&
+      value.widgets.length > 0 &&
+      value.widgets.length <= 4 &&
+      value.widgets.every((w) =>
+        ["steps", "sleep", "water", "mood", "active"].includes(w),
+      )
+        ? Array.from(new Set(value.widgets))
+        : defaults.widgets,
     avatar: { ...defaults.avatar, ...value?.avatar },
   };
 }
@@ -65,7 +75,33 @@ export async function api(data?: object, q = "") {
 export function companyRequest(month: string, payload?: object) {
   return call({ action: "overview", ...payload, month, scope: "admin" });
 }
+export async function connect(op: string, params: object = {}) {
+  const { data, error } = await client.functions.invoke("lifesync-connect", {
+    body: { op, ...params },
+  });
+  if (error || !data)
+    throw Error(
+      "Connection failed. Check your network and permissions, then try again.",
+    );
+  return data;
+}
+export async function removePush() {
+  localStorage.removeItem("ls-background");
+  if (!("serviceWorker" in navigator)) return;
+  const reg = await navigator.serviceWorker.getRegistration();
+  const s = await reg?.pushManager?.getSubscription();
+  if (s) {
+    try {
+      await connect("unpush", { endpoint: s.endpoint });
+    } finally {
+      await s.unsubscribe();
+    }
+  }
+}
+
 export async function signOut() {
+  await removePush().catch(() => {});
+  localStorage.removeItem("ls-last-seat");
   const { error } = await client.auth.signOut({ scope: "local" });
   if (error) throw error;
   sessionStorage.removeItem("lifesync-plan");

@@ -36,12 +36,13 @@ const login = async (n, s = n) => {
   ]);
 };
 before(async () => {
-  await db.exec(`create role anon; create role authenticated; create schema auth;
+  await db.exec(`create role service_role; create role anon; create role authenticated; create schema auth;
  create table auth.users(id uuid primary key,created_at timestamptz default now(),email_confirmed_at timestamptz default now(),banned_until timestamptz,deleted_at timestamptz,is_anonymous boolean default false);
  create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);
  create function auth.jwt() returns jsonb language sql as $$select current_setting('request.jwt.claims',true)::jsonb$$;
  create function auth.uid() returns uuid language sql as $$select (auth.jwt()->>'sub')::uuid$$;`);
   await db.exec(readFileSync("supabase/world11.sql", "utf8"));
+  await db.exec(readFileSync("supabase/world12.sql", "utf8"));
   await db.exec("begin");
   for (let i = 1; i <= 6; i++) {
     await db.query("insert into auth.users(id) values($1)", [id(i)]);
@@ -163,7 +164,7 @@ test("company reports, privacy, ledger, temporary suspension and admin safeguard
   const overview = await admin("overview");
   assert.equal(overview.users.length, 5);
   assert.ok(!JSON.stringify(overview).includes("private2"));
-  await admin("plan", { uid: id(2), tier: "Monthly" });
+  await admin("plan", { uid: id(2), tier: "Pro Monthly" });
   await admin("pause", { uid: id(2), paused: true });
   await login(2);
   await assert.rejects(rpc({ action: "load" }), /paused/);
@@ -178,7 +179,7 @@ test("company reports, privacy, ledger, temporary suspension and admin safeguard
     amount: 199,
     ref: "in-001",
     kind: "Payment",
-    tier: "Monthly",
+    tier: "Pro Monthly",
   };
   await admin("receipt", payment);
   await assert.rejects(admin("receipt", payment), /already exists/);
@@ -256,4 +257,77 @@ test("calendar, logging and comparison regression checks", () => {
     ).get("water"),
     250,
   );
+});
+test("imports are private, repeatable and independent of personal notes and scores", async () => {
+  await login(4);
+  if (!(await rpc({ action: "load" })).profile)
+    await rpc({ action: "profile", profile, rev: 0 });
+  const start = await rpc({ action: "load" });
+  const rows = { [day]: { steps: 4321, active: 25 } };
+  for (let i = 0; i < 2; i++)
+    assert.equal((await rpc({ action: "importFile", rows })).days, 1);
+  const mine = await rpc({ action: "load" });
+  assert.deepEqual(mine.imports.file, rows);
+  assert.deepEqual(mine.log, start.log);
+  await assert.rejects(
+    rpc({ action: "importFile", rows: { [day]: { notes: "hidden" } } }),
+  );
+  await assert.rejects(
+    rpc({ action: "importFile", rows: { [day]: { steps: -1 } } }),
+  );
+  await assert.rejects(db.query("select public.lifesync_worker('{}')"));
+  await assert.rejects(db.query("select * from w11.links"));
+  await login(1);
+  assert.deepEqual((await rpc({ action: "load" })).imports, {});
+  for (const tier of [
+    "Plus Monthly",
+    "Plus Annual",
+    "Pro Monthly",
+    "Pro Annual",
+  ]) {
+    await admin("plan", { uid: id(4), tier });
+    const row = (await admin("overview")).users.find((x) => x.uid === id(4));
+    assert.equal(row.tier, tier);
+    assert.ok(
+      row.expires >
+        Date.now() + 86400000 * (tier.endsWith("Annual") ? 360 : 25),
+    );
+  }
+  await assert.rejects(admin("plan", { uid: id(4), tier: "Lifetime" }));
+  await login(4);
+  await rpc({ action: "clearFile" });
+  assert.deepEqual((await rpc({ action: "load" })).imports, {});
+});
+test("worker operations require a live seat, one-time consent and a valid scheduled job", async () => {
+  await db.exec("reset role;set role service_role");
+  const work = async (op, extra = {}) =>
+    (
+      await db.query("select public.lifesync_worker($1::jsonb) result", [
+        JSON.stringify({ op, uid: id(4), ...extra }),
+      ])
+    ).rows[0].result;
+  await assert.rejects(work("start", { uid: id(6), nonce: "bad" }));
+  await work("start", { nonce: "abc" });
+  await assert.rejects(work("verify", { nonce: "wrong" }));
+  await work("verify", { nonce: "abc" });
+  await assert.rejects(work("verify", { nonce: "abc" }));
+  assert.equal(
+    await work("sync", {
+      token: "fixture",
+      start: day,
+      rows: { [day]: { steps: 200 } },
+    }),
+    1,
+  );
+  await work("disconnect");
+  await assert.rejects(
+    work("sync", { previous: "fixture", start: day, rows: {} }),
+  );
+  await assert.rejects(work("due", { secret: "wrong" }));
+  const endpoint = "https://example.invalid";
+  await work("push", { sub: { endpoint } });
+  assert.equal(await work("device", { endpoint }), true);
+  await work("unpush", { endpoint });
+  assert.equal(await work("device", { endpoint }), false);
+  await db.exec("reset role;set role authenticated");
 });

@@ -24,9 +24,11 @@ export function Art({ n, cls = "" }: { n: number; cls?: string }) {
   return <img className={"art " + cls} src={"/art" + n + ".webp"} alt="" />;
 }
 export const prices = [
-  ["Monthly", "₹199", "per month"],
-  ["Annual", "₹1,499", "per year"],
-  ["Lifetime", "₹3,999", "one payment"],
+  ["Free", "₹0", "always"],
+  ["Plus Monthly", "₹99", "per month"],
+  ["Plus Annual", "₹799", "per year"],
+  ["Pro Monthly", "₹199", "per month"],
+  ["Pro Annual", "₹1,499", "per year"],
 ];
 export function Cross({ close }: { close: () => void }) {
   return (

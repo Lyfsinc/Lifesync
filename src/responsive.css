@@ -1,0 +1,685 @@
+/* World 13 fluid layouts and interaction states */
+:root {
+  scroll-padding-block: 5.5rem 7rem;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+}
+button,
+a,
+summary,
+select {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a,
+input,
+select,
+textarea,
+dialog,
+.card,
+.row > *,
+.stack > * {
+  min-inline-size: 0;
+}
+input,
+select,
+textarea,
+img {
+  max-width: 100%;
+}
+input[type="date"],
+input[type="time"] {
+  min-width: 0;
+  max-width: 100%;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+button:disabled {
+  cursor: default;
+}
+dialog {
+  max-height: calc(100dvh - 24px - env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+dialog > section > .mb {
+  z-index: 2;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  padding: 6px 0;
+}
+dialog::backdrop {
+  background: #19163673;
+  backdrop-filter: blur(5px);
+}
+dialog section {
+  overflow-wrap: anywhere;
+}
+.dashbar,
+.landing > header {
+  padding-top: env(safe-area-inset-top);
+}
+.dashmain {
+  max-width: 1140px;
+  padding-top: clamp(18px, 3vw, 38px);
+}
+.dashmain .metric {
+  isolation: isolate;
+}
+.metric button {
+  height: 100%;
+}
+.metric .art {
+  pointer-events: none;
+}
+.metric .track {
+  overflow: hidden;
+}
+.dashmain .metric .provenance {
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: block;
+}
+.dashbar nav button.current,
+.statusLine,
+.card .link {
+  color: var(--tone);
+}
+.dashbar .app-tools > button {
+  flex-shrink: 0;
+}
+.statusLine {
+  width: fit-content;
+  max-width: 100%;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 0.86rem;
+  margin-block: -12px -9px;
+  text-align: left;
+}
+.widgetControl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 8px;
+}
+.widgetControl button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  min-height: 46px;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.widgetControl span {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  width: 24px;
+  background: var(--soft);
+  border-radius: 50%;
+}
+.widgetControl button[aria-pressed="true"] {
+  border-color: var(--tone);
+  color: var(--tone);
+}
+.widgetControl button[aria-pressed="true"] span {
+  background: var(--purple);
+  color: white;
+}
+.tilegrid {
+  grid-template-columns: repeat(var(--widgets, 4), minmax(0, 1fr));
+}
+.metric .art {
+  max-width: 88px;
+}
+.tilegrid:has(.metric:only-child) .art {
+  width: 76px;
+}
+.policy,
+.offlineBox {
+  width: min(100%, 550px);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.policy {
+  width: min(91%, 700px);
+  padding: 50px 0 90px;
+}
+.policy h1,
+.offlineBox h1 {
+  font-size: clamp(1.65rem, 5vw, 2.25rem);
+  line-height: 1.1;
+}
+.offlineBox label,
+.picker {
+  display: grid;
+  gap: 10px;
+}
+.recoveryLink {
+  display: inline-flex;
+  padding-block: 10px;
+}
+.sourceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.devicePanel,
+.syncBanner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(15px, 2.3vw, 25px);
+  border-radius: 20px;
+  background: var(--soft);
+  color: var(--ink);
+}
+.devicePanel > * {
+  max-width: 100%;
+  min-width: 0;
+}
+.devicePanel h3 {
+  color: var(--tone);
+  font-size: 1.08rem;
+}
+.devicePanel p,
+.syncBanner p {
+  font-size: 0.95rem;
+  color: var(--read);
+  margin: 0;
+}
+.devicePanel input[type="file"] {
+  font-size: 0.89rem;
+  padding: 10px;
+}
+.devicePanel input::file-selector-button {
+  border: none;
+  background: var(--purple);
+  color: #fff;
+  font: inherit;
+  border-radius: 9px;
+  padding: 10px 12px;
+  margin-right: 10px;
+}
+.syncBanner {
+  margin-bottom: 20px;
+  border: 1px solid var(--middle);
+}
+.syncBanner .row {
+  flex-wrap: wrap;
+}
+.demoBar {
+  overflow-wrap: normal;
+}
+.pricingStage {
+  padding: clamp(30px, 5vw, 70px) 0;
+}
+.pricing .priceintro {
+  max-width: 650px;
+  text-align: center;
+  margin: auto;
+}
+.pricing .priceintro p {
+  max-width: 500px;
+  margin: auto;
+}
+.periodToggle {
+  margin: 26px auto 0;
+  padding: 5px;
+  display: flex;
+  border-radius: 100px;
+  background: var(--soft);
+  width: fit-content;
+  border: 1px solid var(--line);
+  max-width: 100%;
+}
+.periodToggle button {
+  border-radius: 100px;
+  font-weight: 700;
+  min-height: 42px;
+  color: var(--read);
+  padding: 10px clamp(14px, 3vw, 30px);
+}
+.periodToggle button[aria-pressed="true"] {
+  background: var(--purple);
+  color: white;
+  box-shadow: 0 2px 9px var(--halo);
+}
+.planGroup .plans {
+  max-width: 1100px;
+  margin: 28px auto 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 22px);
+}
+.planGroup .plans .tierCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(18px, 2.35vw, 34px);
+  border-radius: 26px;
+  color: var(--ink);
+}
+.tierCard h3 {
+  font-size: 1.6rem;
+}
+.tierCard .row {
+  margin: 0 0 12px;
+}
+.tierCard .tag {
+  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+}
+.tierCard .rate {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 7px;
+  font-size: 0.9rem;
+  color: var(--read);
+}
+.tierCard strong {
+  font-size: clamp(1.85rem, 3.2vw, 2.6rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+.tierCard small {
+  color: var(--tone);
+}
+.tierCard ul {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+  padding: 0;
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+.tierCard li {
+  display: flex;
+  gap: 8px;
+}
+.tierCard li svg {
+  margin-top: 2px;
+  color: var(--tone);
+}
+.planGroup .tierCard .btn {
+  margin-top: auto;
+  padding-inline: 12px;
+}
+.priceFoot {
+  text-align: center;
+  margin-top: 22px;
+  color: var(--read);
+}
+.priceFoot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.admin aside {
+  overflow-y: auto;
+}
+.admin .board,
+.admin .tablewrap,
+.dailygrid > *,
+.settingsgrid > *,
+.profile .card {
+  min-width: 0;
+}
+.admin .board .tablewrap {
+  max-width: 100%;
+  overflow: auto;
+}
+.admin .board {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 991px) {
+  .dashbar {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+  }
+  .dashbar nav button,
+  .dashbar nav button.current {
+    min-height: 44px;
+  }
+}
+@media (min-width: 1800px) {
+  .dashmain,
+  .dashbar .wrap {
+    max-width: min(75vw, 1400px);
+  }
+  .landing .hero .wrap {
+    min-height: min(42vw, 860px);
+  }
+  .hero .landscape {
+    background-size:
+      100% 100%,
+      auto 100%;
+    background-repeat: no-repeat;
+    background-position:
+      center,
+      calc(50% + 70px) center;
+  }
+  html[data-theme] .hero .landscape {
+    background-image:
+      linear-gradient(
+        90deg,
+        var(--soft) 12%,
+        transparent 57%,
+        transparent 78%,
+        var(--soft)
+      ),
+      url(/sunrise.webp);
+  }
+  .landing .sleepfloat {
+    right: calc(50% - 680px);
+  }
+}
+@media (max-width: 990px) {
+  .dashbar nav {
+    box-shadow: 0 -3px 20px #15113308;
+  }
+  .dashbar nav button {
+    padding-inline: 3px;
+  }
+  .dashbar nav button.current {
+    border-radius: 15px;
+  }
+  .dashmain {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+  }
+  .admin nav {
+    overflow-x: auto;
+  }
+}
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  .gateInput input {
+    font-size: 16px !important;
+  }
+  .icon,
+  .habit,
+  .week button,
+  .pill,
+  .chip {
+    min-height: 42px;
+  }
+}
+@media (max-width: 800px) {
+  .planGroup .plans {
+    grid-template-columns: 1fr;
+    max-width: 490px;
+    gap: 16px;
+  }
+  .planGroup .plans .tierCard {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 22px;
+    align-items: center;
+  }
+  .tierCard .row {
+    grid-row: 1/3;
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+  .tierCard .tag {
+    font-size: 0.66rem;
+  }
+  .tierCard .rate,
+  .tierCard .btn,
+  .tierCard ul,
+  .tierCard small {
+    grid-column: 1/-1;
+  }
+  .tierCard .rate {
+    margin-top: 14px;
+  }
+  .tierCard p {
+    margin: 0;
+  }
+  .tierCard ul {
+    margin: 16px 0 20px;
+    gap: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .tilegrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tilegrid .metric:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+  .sourceGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashmain .todaypic .row {
+    flex-wrap: wrap;
+  }
+  .dashmain .controls h1 {
+    max-width: 100%;
+  }
+  .dashmain .metric button {
+    padding: clamp(12px, 4vw, 19px);
+  }
+  .dashmain .metric .art {
+    width: 30%;
+    top: 8%;
+  }
+  .dashmain .metric strong {
+    font-size: clamp(1.28rem, 6vw, 1.63rem);
+    margin-top: 13px;
+  }
+  .dashmain .metric small {
+    font-size: 0.79rem;
+  }
+  .dashmain .tilegrid {
+    gap: 11px;
+  }
+  .dashmain .todaypic {
+    padding: clamp(16px, 5vw, 26px);
+  }
+}
+@media (max-width: 520px) {
+  .dashmain .statusLine {
+    margin-block: -12px -8px;
+  }
+  .dashmain .navdate,
+  .dashmain .controls {
+    flex-wrap: wrap;
+  }
+  .dashmain .card.row.between {
+    flex-wrap: wrap;
+  }
+  .dashmain .todaypic .btn {
+    padding-inline: 14px;
+    min-width: 0;
+  }
+  .dashmain .todaypic .row {
+    gap: 8px;
+  }
+  .dialog .row {
+    flex-wrap: wrap;
+  }
+  .admin nav {
+    gap: 4px;
+  }
+  .dashmain .quickrow button {
+    overflow-wrap: normal;
+  }
+}
+@media (max-width: 370px) {
+  .landing header .login > a:first-child {
+    display: none;
+  }
+  .dashbar nav button {
+    font-size: clamp(0.56rem, 3.2vw, 0.7rem);
+  }
+  .dashmain .metric .art {
+    width: 26%;
+    top: 7%;
+    right: 5%;
+  }
+  .dashmain .metric small {
+    font-size: 0.73rem;
+  }
+  .dashmain .todaypic .btn {
+    padding-inline: 10px;
+    font-size: 0.82rem;
+  }
+  .dashmain .todaypic .btn svg {
+    width: 16px;
+  }
+  .dashmain .todaypic .row {
+    width: 100%;
+  }
+  .dashmain .todaypic .btn {
+    gap: 4px;
+  }
+  .dashmain .actionGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .dashbar {
+    position: static;
+  }
+  .dashbar nav button {
+    flex-direction: row;
+    justify-content: center;
+    padding-block: 5px;
+  }
+  .dashbar .wrap {
+    min-height: 54px;
+  }
+  .gatePanel:before {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  a,
+  .metric,
+  .track > div,
+  .card,
+  .art,
+  .btn {
+    transition:
+      background-color 0.18s,
+      color 0.18s,
+      box-shadow 0.18s,
+      transform 0.2s ease,
+      width 0.3s ease;
+  }
+  .dashmain > div.stack,
+  dialog[open] > section,
+  .board > .stack,
+  .priceintro,
+  .intro,
+  .rate strong {
+    animation: arrive 0.24s ease both;
+  }
+  button:active:not(:disabled),
+  .btn:active {
+    transform: scale(0.977);
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (hover: hover) {
+    .metric:hover,
+    .tile:hover,
+    .tierCard:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 9px 22px var(--halo);
+    }
+    .metric:hover .art {
+      transform: rotate(-4deg) scale(1.07);
+    }
+  }
+}
+@media (max-width: 355px) {
+  .landing header .login > a:first-child {
+    display: block;
+  }
+}
+.dashmain .controls .navdate {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  max-width: 100%;
+  align-items: center;
+}
+.dashmain .navdate .choose {
+  white-space: normal;
+  text-align: center;
+  gap: 6px;
+}
+@media (max-width: 355px) {
+  .dashmain .navdate .choose {
+    font-size: 0.79rem;
+  }
+  .navdate .icon {
+    width: 32px;
+  }
+}
+.pricing .planGroup .plans .tierCard {
+  gap: 4px;
+}
+.pricing .planGroup .tierCard .btn svg {
+  color: inherit;
+}
+.pricing .planGroup .tierCard .btn {
+  margin-top: auto;
+}
+.pricing .planGroup .tierCard .row {
+  margin-top: 0;
+}
+html[data-theme] .planGroup .plans .card:nth-child(2) {
+  border-color: var(--purple);
+}
+@media (min-width: 1800px) {
+  html[data-theme] .hero .landscape {
+    background-image:
+      linear-gradient(
+        90deg,
+        var(--soft) 0%,
+        var(--soft) calc(50% - 600px),
+        transparent calc(50% + 150px),
+        transparent calc(50% + 640px),
+        var(--soft) calc(50% + 870px)
+      ),
+      url(/sunrise.webp);
+  }
+}
+@media (max-width: 320px) {
+  .dashbar nav button {
+    font-size: 0.62rem;
+  }
+  .dashmain .controls .navdate {
+    gap: 1px;
+  }
+  .heroactions {
+    flex-wrap: wrap;
+  }
+}

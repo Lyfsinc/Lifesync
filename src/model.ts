@@ -1,4 +1,4 @@
-export const version = "55.0.0";
+export const version = "57.0.0";
 export type Entry = Record<string, number | string>;
 export type Log = Record<string, Entry>;
 export type Profile = {
@@ -38,7 +38,12 @@ export const choices = [
   "Measurements",
   "Journal",
 ];
-export const plans = ["Monthly", "Annual", "Lifetime"];
+export const plans = [
+  "Plus Monthly",
+  "Plus Annual",
+  "Pro Monthly",
+  "Pro Annual",
+];
 export const pad = (v: number) => String(v).padStart(2, "0");
 export const iso = (d: Date) =>
   d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
@@ -363,6 +368,7 @@ export type AvatarConfig = {
   background: string;
 };
 export type Options = {
+  widgets: string[];
   theme: string;
   color: string;
   avatar: AvatarConfig;
@@ -374,6 +380,7 @@ export type Options = {
   compact: boolean;
 };
 export const defaults: Options = {
+  widgets: ["steps", "sleep", "water", "mood"],
   theme: "System",
   color: "Violet",
   avatar: {
@@ -401,9 +408,7 @@ export type MemberTier = {
 };
 export function membership(m: MemberTier, now = Date.now()) {
   const trialEnd = Number(m.created) + weekMS;
-  const manual =
-    m.tier === "Lifetime" ||
-    (!!m.expires && m.expires > now && plans.includes(m.tier));
+  const manual = !!m.expires && m.expires > now && plans.includes(m.tier);
   const name = m.paused
     ? "Paused"
     : m.seat
@@ -414,12 +419,13 @@ export function membership(m: MemberTier, now = Date.now()) {
         ? "Trial"
         : manual
           ? m.tier
-          : "Starter";
-  const level = ["Lifetime", "Annual", "Trial", "Pilot"].includes(name)
-    ? 2
-    : name === "Monthly"
-      ? 1
-      : 0;
+          : "Free";
+  const level =
+    name.startsWith("Pro ") || ["Trial", "Pilot"].includes(name)
+      ? 2
+      : name.startsWith("Plus ")
+        ? 1
+        : 0;
   return {
     name,
     level,
@@ -432,7 +438,7 @@ export function membership(m: MemberTier, now = Date.now()) {
 export type Access = ReturnType<typeof membership>;
 export const trial = () =>
   membership({
-    tier: "Starter",
+    tier: "Free",
     expires: null,
     created: Date.now(),
     paused: 0,

@@ -76,6 +76,13 @@ import { Rewards, api } from "./rewards";
 import { Preferences } from "./profile";
 import { Compare, download } from "./compare";
 import "./tracker.css";
+import { Connections, Install } from "./connections";
+import { connect, removePush } from "./backend";
+import { merged, manualOnly, type Imports } from "./sources";
+import { drafts, clearDrafts } from "./drafts";
+import { SyncBanner } from "./offline";
+import { CloudCheck, WifiOff } from "lucide-react";
+import { useMemo } from "react";
 const tabs = ["Today", "History", "Performance", "Rewards", "Profile"];
 const icons = [House, History, ChartNoAxesCombined, Trophy, UserRound];
 const catIcons = [
@@ -97,6 +104,7 @@ const tiles = [
   ["sleep", "Sleep", 1],
   ["water", "Hydration", 2],
   ["mood", "Mood", 3],
+  ["active", "Training", 4],
 ] as const;
 const notice = (e: unknown) =>
   e instanceof Error ? e.message : "Unable to save. Please retry.";
@@ -158,7 +166,13 @@ export default function Tracker({
   const [ready, loaded] = useState(false),
     [tab, tabSet] = useState("Today"),
     [modal, open] = useState(""),
-    [log, store] = useState<Log>({}),
+    [manual, store] = useState<Log>({}),
+    [imports, setImports] = useState<Imports>({}),
+    [online, net] = useState(navigator.onLine),
+    [count, queued] = useState(0),
+    [uid, setUid] = useState(""),
+    [linked, L] = useState(false),
+    [synced, SY] = useState(""),
     [toast, msg] = useState(""),
     [busy, wait] = useState(false),
     [fatal, fail] = useState(""),
@@ -173,6 +187,16 @@ export default function Tracker({
     [limit, expand] = useState(25),
     [entryError, E] = useState(""),
     [expanded, show] = useState(false);
+  const log = useMemo(() => merged(imports, manual), [imports, manual]);
+  useEffect(() => {
+    const onlineChange = () => net(navigator.onLine);
+    window.addEventListener("online", onlineChange);
+    window.addEventListener("offline", onlineChange);
+    return () => {
+      window.removeEventListener("online", onlineChange);
+      window.removeEventListener("offline", onlineChange);
+    };
+  }, []);
   const rev = useRef(0),
     revisions = useRef<Record<string, number>>({}),
     initialName = useRef(""),
@@ -180,13 +204,17 @@ export default function Tracker({
     dateRef = useRef(nowIST());
   useEffect(() => {
     const route = () => {
-      const hash = location.hash.slice(1).toLowerCase();
+      const hash = location.hash.slice(1).replaceAll("%20", " ").toLowerCase();
       tabSet(
         hash === "settings"
           ? "Settings"
           : tabs.find((x) => x.toLowerCase() === hash) || "Today",
       );
-      open(choices.find((x) => x.toLowerCase() === hash) || "");
+      open(
+        [...choices, "Quick log", "Walk timer"].find(
+          (x) => x.toLowerCase() === hash,
+        ) || "",
+      );
       window.scrollTo(0, 0);
     };
     route();
@@ -206,6 +234,26 @@ export default function Tracker({
           rev.current = x.rev;
           revisions.current = x.revisions;
           store(x.log);
+          setUid(x.uid);
+          L(x.linked);
+          SY(x.synced);
+          setImports(x.imports || {});
+          if (x.profile) {
+            localStorage.setItem("ls-last-seat", x.uid);
+            drafts(x.uid)
+              .then((items) => queued(items.length))
+              .catch(() =>
+                msg("Offline storage unavailable. Use an online connection."),
+              );
+            if (x.linked && Date.now() - Date.parse(x.synced) > 900000)
+              connect("sync")
+                .then(() => api())
+                .then((fresh) => {
+                  setImports(fresh.imports);
+                  SY(fresh.synced);
+                })
+                .catch(() => msg("Sync paused. Reconnect in Profile."));
+          }
           A(x.alias);
           W(x.awards);
           planSet(x.plan);
@@ -265,6 +313,14 @@ export default function Tracker({
   }
   function close() {
     if (!lock.current) {
+      if (
+        [
+          "quick%20log",
+          "walk%20timer",
+          ...choices.map((x) => encodeURIComponent(x.toLowerCase())),
+        ].includes(location.hash.slice(1).toLowerCase())
+      )
+        history.replaceState(null, "", location.pathname + "#today");
       open("");
       E("");
       confirm("");
@@ -287,26 +343,67 @@ export default function Tracker({
   }
   function save(data: Entry) {
     perform(async () => {
-      const next = tidy(data);
+      const removing = modal === "Remove day";
+      const next = manualOnly(tidy(data), manual[key] || {}, row);
+      let local = false;
       if (!Object.keys(next).length && !has) {
         open("");
         return;
       }
-      if (!demo)
-        revisions.current[key] = (
-          await api({
-            action: "entry",
-            day: key,
-            data: next,
-            rev: revisions.current[key] || 0,
-          })
-        ).rev;
-      const copy = { ...log };
+      if (!demo) {
+        if (removing && (count || !navigator.onLine))
+          throw Error("Reconnect and sync your drafts before removing a day.");
+        try {
+          if (!navigator.onLine || count) throw Error("offline");
+          revisions.current[key] = (
+            await api({
+              action: removing ? "clearDay" : "entry",
+              day: key,
+              data: next,
+              rev: revisions.current[key] || 0,
+            })
+          ).rev;
+          if (removing)
+            setImports((old) => {
+              const copy = structuredClone(old);
+              for (const src of Object.values(copy)) delete src[key];
+              return copy;
+            });
+        } catch (err) {
+          if (
+            removing ||
+            !(err instanceof Error) ||
+            !/offline|reach your pilot/.test(err.message)
+          )
+            throw err;
+          try {
+            const list = await drafts(uid, (items) => [
+              ...items,
+              { day: key, before: manual[key] || {}, after: next },
+            ]);
+            queued(list.length);
+            local = true;
+          } catch {
+            throw Error(
+              "Unable to save offline. Keep this entry open and reconnect.",
+            );
+          }
+        }
+      }
+      const copy = { ...manual };
       if (Object.keys(next).length) copy[key] = next;
       else delete copy[key];
       store(copy);
+      if (location.hash && tab === "Today")
+        history.replaceState(null, "", location.pathname + "#today");
       open("");
-      msg(Object.keys(next).length ? "Daily log updated" : "Entry removed");
+      msg(
+        local
+          ? "Saved offline · sync when connected"
+          : removing
+            ? "Entry removed"
+            : "Daily log updated",
+      );
     });
   }
   function savePrefs(p: Profile) {
@@ -319,6 +416,7 @@ export default function Tracker({
         });
         rev.current = res.rev;
         p = res.profile;
+        localStorage.setItem("ls-last-seat", uid);
         if (!profile) X({ ...trial(), name: "Pilot", days: 0, end: null });
       }
       P(p);
@@ -500,6 +598,15 @@ export default function Tracker({
         </div>
       </div>
       <main className="dashmain">
+        {!demo && uid && (
+          <SyncBanner
+            uid={uid}
+            count={count}
+            changed={queued}
+            online={online}
+            busy={busy || !!modal || tab === "Settings"}
+          />
+        )}
         {access.name === "Paused" && (
           <p className="notice">
             Your account is paused. Logging and challenge enrolment are
@@ -566,6 +673,18 @@ export default function Tracker({
                 </button>
               </div>
             </div>
+            {!demo && (
+              <button className="statusLine row" onClick={() => go("Profile")}>
+                {online ? <CloudCheck size={16} /> : <WifiOff size={16} />}
+                {!online
+                  ? "Offline logging"
+                  : linked
+                    ? "Google Health · last sync " +
+                      new Date(synced).toLocaleString("en-IN")
+                    : "Connected data & imports"}
+                <ChevronRight size={14} />
+              </button>
+            )}
             {key !== today && (
               <button className="link" onClick={() => setDate(today)}>
                 Return to today
@@ -607,45 +726,66 @@ export default function Tracker({
               </div>
             </div>
             {pr.mode !== "Lite" && (
-              <div className="tilegrid">
-                {tiles.map(([field, name, i]) => {
-                  const n = row[field] as number | undefined;
-                  const goal = field === "mood" ? 5 : pr[field];
-                  return (
-                    <div key={name} className={"metric tint" + i}>
-                      <button onClick={() => open(name)}>
-                        <Art n={i} />
-                        <b>{metrics[field][0]}</b>
-                        <strong>
-                          {n == null
-                            ? "—"
-                            : field === "sleep"
-                              ? clock(n)
-                              : field === "mood"
-                                ? ["", "Low", "Down", "Okay", "Good", "Great"][
-                                    n
-                                  ]
-                                : num(n)}
-                        </strong>
-                        <small>
-                          {field === "mood"
-                            ? n == null
-                              ? "Tap to check in"
-                              : n + " of 5"
-                            : "Goal · " + num(goal) + " " + metrics[field][1]}
-                        </small>
-                        <div className="track">
-                          <div
-                            style={{
-                              width:
-                                Math.min(100, ((n || 0) * 100) / goal) + "%",
-                            }}
-                          />
-                        </div>
-                      </button>
-                    </div>
-                  );
-                })}
+              <div
+                className="tilegrid"
+                style={
+                  {
+                    "--widgets": settings.widgets.length,
+                  } as React.CSSProperties
+                }
+              >
+                {settings.widgets
+                  .map((w) => tiles.find((t) => t[0] === w)!)
+                  .map(([field, name, i]) => {
+                    const n = row[field] as number | undefined;
+                    const goal = field === "mood" ? 5 : pr[field];
+                    return (
+                      <div key={name} className={"metric tint" + i}>
+                        <button onClick={() => open(name)}>
+                          <Art n={i} />
+                          <b>{metrics[field][0]}</b>
+                          {manual[key]?.[field] == null && n != null && (
+                            <small className="provenance">
+                              {imports.google?.[key]?.[field] != null
+                                ? "Google Health"
+                                : "CSV"}
+                            </small>
+                          )}
+                          <strong>
+                            {n == null
+                              ? "—"
+                              : field === "sleep"
+                                ? clock(n)
+                                : field === "mood"
+                                  ? [
+                                      "",
+                                      "Low",
+                                      "Down",
+                                      "Okay",
+                                      "Good",
+                                      "Great",
+                                    ][n]
+                                  : num(n)}
+                          </strong>
+                          <small>
+                            {field === "mood"
+                              ? n == null
+                                ? "Tap to check in"
+                                : n + " of 5"
+                              : "Goal · " + num(goal) + " " + metrics[field][1]}
+                          </small>
+                          <div className="track">
+                            <div
+                              style={{
+                                width:
+                                  Math.min(100, ((n || 0) * 100) / goal) + "%",
+                              }}
+                            />
+                          </div>
+                        </button>
+                      </div>
+                    );
+                  })}
               </div>
             )}
             <div className="dailygrid">
@@ -907,6 +1047,13 @@ export default function Tracker({
                 {demo ? "Try company dashboard" : "Company dashboard"}
               </a>
             )}
+            <Connections
+              demo={demo}
+              imports={imports}
+              linked={linked}
+              synced={synced}
+            />
+            <Install />
             <Membership
               access={access}
               demo={demo}
@@ -921,9 +1068,9 @@ export default function Tracker({
               <p>
                 {demo
                   ? "This demo is temporary. Use a personal account for private logs."
-                  : "Your entries are saved to your account. Other members see only your challenge alias, rank and points if you opt in."}{" "}
-                LifeSync is a personal journal. Measurements are self-reported
-                or estimated, with no medical diagnosis.
+                  : "Entries are private to your account. Pending edits are stored on this device until they sync. Other members see only your challenge alias, rank and points if you opt in."}{" "}
+                LifeSync is a personal journal. Entries may be imported,
+                self-reported or estimated. It does not provide diagnoses.
               </p>
               <button
                 className="btn second"
@@ -940,6 +1087,14 @@ export default function Tracker({
               >
                 <Download size={18} /> Export my data
               </button>
+              <a className="link" href="/privacy">
+                How your data is used
+              </a>
+              {!demo && (
+                <a className="link" href="/reset">
+                  Change password
+                </a>
+              )}
               {!demo && (
                 <button
                   className="danger row"
@@ -957,7 +1112,7 @@ export default function Tracker({
           </div>
         )}
         <div className="dashfooter">
-          <a href="/">LifeSync · World 11 · v{version}</a> · India time (IST)
+          <a href="/">LifeSync · World 13 · v{version}</a> · India time (IST)
         </div>
       </main>
       {modal && (
@@ -979,7 +1134,7 @@ export default function Tracker({
             <>
               <p>
                 Remove the log for {fmt(key)} and any challenge points for that
-                date?
+                date? Imported activity may return on the next sync.
               </p>
               <button
                 className="btn wide"
@@ -1007,7 +1162,11 @@ export default function Tracker({
                 disabled={busy || erase !== "DELETE"}
                 onClick={() =>
                   perform(async () => {
+                    if (linked) await connect("disconnect");
+                    await removePush().catch(() => {});
                     await api({ action: "erase", confirm: erase });
+                    localStorage.removeItem("ls-last-seat");
+                    await clearDrafts(uid).catch(() => {});
                     localStorage.removeItem("ls-theme");
                     location.replace("/");
                   })
@@ -1024,23 +1183,21 @@ export default function Tracker({
                 </a>{" "}
                 and select a preference. No charges or subscription will start.
               </p>
-              {[...prices, ["Free", "₹0", "Starter"]].map(
-                ([name, price, basis]) => (
-                  <button
-                    key={name}
-                    className={
-                      "choice row between " +
-                      ((proposed || plan) === name ? "selected" : "")
-                    }
-                    onClick={() => propose(name)}
-                  >
-                    <b>{name}</b>
-                    <span>
-                      {price} · {basis}
-                    </span>
-                  </button>
-                ),
-              )}
+              {prices.map(([name, price, basis]) => (
+                <button
+                  key={name}
+                  className={
+                    "choice row between " +
+                    ((proposed || plan) === name ? "selected" : "")
+                  }
+                  onClick={() => propose(name)}
+                >
+                  <b>{name}</b>
+                  <span>
+                    {price} · {basis}
+                  </span>
+                </button>
+              ))}
               <button
                 disabled={busy}
                 className="btn"

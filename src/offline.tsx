@@ -1,7 +1,14 @@
 import { useState, useEffect } from "react";
 import { CloudOff, CloudUpload } from "lucide-react";
 import { Brand } from "./ui";
-import { nowIST, parseQuick, tidy, metrics, type Log, type Entry } from "./model";
+import {
+  nowIST,
+  parseQuick,
+  tidy,
+  metrics,
+  type Log,
+  type Entry,
+} from "./model";
 import { drafts } from "./drafts";
 import { reconcile, type Draft } from "./sources";
 import { api } from "./backend";
@@ -15,7 +22,10 @@ export function OfflineCapture({ resume }: { resume: () => void }) {
   useEffect(() => {
     const refresh = () => {
       if (saving) return;
-      if (text.trim()) N("Back online. Save the draft to continue without losing your changes.");
+      if (text.trim())
+        N(
+          "Back online. Save the draft to continue without losing your changes.",
+        );
       else resume();
     };
     if (navigator.onLine) refresh();
@@ -195,12 +205,18 @@ export function SyncBanner({
       {conflict && (
         <>
           <p>{conflict.draft.day} has changes on another device.</p>
-          {conflict.keys.map((k) => (
-            <p key={k}>
-              {metrics[k]?.[0] || k} · Online {conflict.server[k] ?? "removed"}{" "}
-              · Offline {conflict.draft.after[k] ?? "removed"}
-            </p>
-          ))}
+          {conflict.keys.some((k) => k.startsWith("tray")) && (
+            <p>Plates and daily nutrition totals will be kept together.</p>
+          )}
+          {conflict.keys
+            .filter((k) => !k.startsWith("tray"))
+            .map((k) => (
+              <p key={k}>
+                {metrics[k]?.[0] || k} · Online{" "}
+                {conflict.server[k] ?? "removed"} · Offline{" "}
+                {conflict.draft.after[k] ?? "removed"}
+              </p>
+            ))}
           <div className="row controls">
             <button
               disabled={saving || !online}

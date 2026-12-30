@@ -58,6 +58,16 @@ export function Privacy() {
         digests. Turn off email in Settings at any time. Imported activity and
         journal text are excluded.
       </p>
+      <h2>Food and supplements</h2>
+      <p>
+        Your foods, recipes, meal plans, targets, supplement routines and
+        check-ins sync with your private account. They are included in your
+        personal export. Removing a routine keeps its past check-ins. Remove a
+        day to erase that day's entries, or delete your profile data to clear
+        the full collection. Nutrition estimates and preference filters cannot
+        verify ingredients or allergies. LifeSync does not prescribe supplements
+        or check interactions.
+      </p>
       <h2>Your browser</h2>
       <p>
         Sessions and theme choices persist in this browser. Pending offline

@@ -303,6 +303,17 @@ export function Settings({
         throw Error("Give every reminder a name and time.");
       const clean = {
         ...o,
+        pantry: o.pantry
+          ? {
+              ...o.pantry,
+              routines: o.pantry.routines.map((r) => {
+                const reminder = o.reminders.find((x) => x.routineId === r.id);
+                return reminder
+                  ? { ...r, time: reminder.time, weekdays: reminder.weekdays }
+                  : r;
+              }),
+            }
+          : undefined,
         reminders: o.reminders.map((r) => ({ ...r, label: r.label.trim() })),
       };
       await save(clean);

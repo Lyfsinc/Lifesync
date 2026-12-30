@@ -3,7 +3,7 @@ import { useLang } from "./lang";
 import { useEffect, useState } from "react";
 import { Award, ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
 import { Sticker } from "./artwork";
-import { Art } from "./ui";
+
 import { Modal } from "./modal";
 import { period, fmt, shift, dayCount, type Prize, type Rank } from "./model";
 export type Board = {
@@ -123,7 +123,7 @@ export function Rewards({
   return (
     <div className="stack">
       <h1>{tr("Rewards")}</h1>
-      <div className="prizehead card row between">
+      <div className="paint17 rewardArt17">
         <div>
           <small className="tag">{tr("Monthly challenge")}</small>
           <h2>{alias ? alias : "Make every day count"}</h2>
@@ -141,7 +141,6 @@ export function Rewards({
             {tr(alias ? "Leave challenge" : "Join challenge")}
           </button>
         </div>
-        <Art n={5} />
       </div>
       <div className="card stack">
         <div className="row between controls">

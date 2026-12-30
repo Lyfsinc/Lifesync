@@ -13,6 +13,7 @@ import "./admin/console.css";
 import "./world.css";
 import "./responsive.css";
 import "./journey.css";
+import "./food.css";
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   (window as any).lsInstall = e;

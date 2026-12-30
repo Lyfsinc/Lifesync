@@ -114,7 +114,7 @@ export default function Landing() {
         <div className="wrap">
           <div className="intro">
             <div className="eyebrow">
-              <Activity size={18} strokeWidth={2.4} /> World 16 · Private pilot
+              <Activity size={18} strokeWidth={2.4} /> World 17 · Private pilot
             </div>
             <h1>
               {t("Your wellness,", "உங்கள் நலம்,", "आपकी सेहत,")}
@@ -226,6 +226,28 @@ export default function Landing() {
           </a>
         </div>
       </section>
+      <section className="wrap menuShow17">
+        <div className="paint17 foodBanner0">
+          <div>
+            <b>{t("Nutrition")} · World 17</b>
+            <h2>
+              {t("From plate to plan", "உணவும் திட்டமும்", "थाली से योजना तक")}
+            </h2>
+            <p>
+              {t(
+                "Explore 48 illustrated foods, save family recipes, plan your week and track supplements.",
+                "48 உணவுப் படங்கள், சமையல் குறிப்புகள், வார உணவுத் திட்டம் மற்றும் சத்து மாத்திரைப் பதிவு.",
+                "48 खाद्य चित्र देखें, रेसिपी सहेजें, सप्ताह की योजना बनाएँ और सप्लीमेंट दर्ज करें।",
+              )}
+            </p>
+            <div>
+              <a className="btn second" href="/demo#meals">
+                {t("Food diary")}
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
       <section className="wrap together public16">
         <div>
           <b>
@@ -297,7 +319,7 @@ export default function Landing() {
         <div className="wrap row between">
           <Brand />
           <a href="/privacy">Privacy</a>
-          <small>World 16 · v{version}</small>
+          <small>World 17 · v{version}</small>
           <a href="/pricing">Pricing</a>
           <a href="/demo#settings">Try settings</a>
           <button className="link row" onClick={() => set(5)}>
@@ -317,8 +339,7 @@ export default function Landing() {
                 administrator sees names and activity dates. Your notes and
                 measurements are excluded from the dashboard. Database operators
                 can access stored records. Export or delete your journal in
-                Profile. Email is opt-in. The demo uses temporary sample
-                data.
+                Profile. Email is opt-in. The demo uses temporary sample data.
               </p>
               <p>
                 Reward participation is optional. Only your alias, score and

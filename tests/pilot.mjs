@@ -456,3 +456,56 @@ insert into w11.days(uid,day,payload,rev) values('${id(1)}','2026-12-24','{"jour
   assert.deepEqual(await jobs(), []);
   await db.exec("reset role;set role authenticated");
 });
+test("World 17 menus, favourites, supplement schedules and check-ins use the existing private account boundary", async () => {
+  await login(1);
+  const initial = await rpc({ action: "load" });
+  const reminders = [
+    {
+      label: "Review your supplement log",
+      time: "09:20",
+      enabled: true,
+      weekdays: true,
+      routineId: "abc",
+    },
+  ];
+  const pantry = {
+    diet: "All",
+    menu: { "0Breakfast": { f0: 1 } },
+    stars: ["f1"],
+    goals: {},
+    custom: [],
+    routines: [
+      {
+        id: "abc",
+        name: "Private item",
+        amount: "Private label",
+        time: "09:20",
+        weekdays: true,
+        start: day,
+      },
+    ],
+  };
+  await rpc({
+    action: "settings",
+    settings: { ...defaults, reminders, pantry },
+    rev: initial.settingsRev,
+  });
+  const data = {
+    calories: 150,
+    fibre: 1.4,
+    protein: 5,
+    fat: 1,
+    carbs: 30,
+    trayBreakfast: '{"f0":1}',
+    suppChecks: '{"abc":{"name":"Private item","state":"Taken"}}',
+  };
+  await rpc({ action: "entry", day, rev: initial.revisions[day] || 0, data });
+  const own = await rpc({ action: "load" });
+  assert.deepEqual(own.settings.pantry, pantry);
+  assert.deepEqual(own.log[day], data);
+  assert.ok(!JSON.stringify(await admin("overview")).includes("Private item"));
+  await login(4);
+  assert.ok(
+    !JSON.stringify(await rpc({ action: "load" })).includes("Private label"),
+  );
+});

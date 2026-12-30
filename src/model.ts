@@ -1,4 +1,4 @@
-export const version = "60.0.0";
+export const version = "61.0.0";
 export type Entry = Record<string, number | string>;
 export type Log = Record<string, Entry>;
 export type Profile = {
@@ -83,6 +83,9 @@ export const metrics: Record<string, [string, string, number]> = {
   distance: ["Distance", "km", 1000],
   calories: ["Food energy", "kcal", 30000],
   protein: ["Protein", "g", 1000],
+  carbs: ["Carbohydrate", "g", 5000],
+  fat: ["Fat", "g", 3000],
+  fibre: ["Fibre", "g", 2000],
   soreness: ["Soreness", "/5", 5],
   recovery: ["Recovery", "/5", 5],
   waist: ["Waist", "cm", 400],
@@ -100,6 +103,11 @@ export const metrics: Record<string, [string, string, number]> = {
   logged: ["Logged days", "days", 1],
 };
 export const notes = [
+  "trayBreakfast",
+  "trayLunch",
+  "trayDinner",
+  "traySnack",
+  "suppChecks",
   "coachSession",
   "plateBreakfast",
   "plateLunch",
@@ -230,6 +238,12 @@ export function sample(today: string): Log {
       stress: Math.ceil(4 * rnd()),
       weight: +(72 + 5 * (1 - factor) + rnd()).toFixed(1),
       breakfast: "Idli and sambar",
+      plateBreakfast: '{"Idli":1,"Sambar":1}',
+      calories: 1570 + ((n * 83) % 551),
+      protein: 52 + ((n * 17) % 42),
+      carbs: 199 + ((n * 31) % 72),
+      fat: 45 + ((n * 11) % 30),
+      fibre: 18 + ((n * 5) % 11),
       quality: Math.ceil(1 + rnd() * 4),
     };
     base.habits.forEach((h) => {
@@ -245,7 +259,13 @@ export function sample(today: string): Log {
     mood: 4,
     energy: 4,
     "habit:Read": 1,
-    breakfast: "Idli and sambar",
+    breakfast: "Idli (1 × 2 pieces), Sambar (1 × 1 cup)",
+    trayBreakfast: '{"f0":1,"f2":1}',
+    calories: 260,
+    protein: 10,
+    carbs: 46,
+    fat: 4,
+    fibre: 5.4,
     screen: 3.5,
   };
   return data;
@@ -359,6 +379,7 @@ export const accents = ["Violet", "Ocean", "Teal", "Berry", "Sunset", "Indigo"];
 export const mailKinds = ["Newsletter", "Weekly", "Monthly", "Annual"] as const;
 export type MailKind = (typeof mailKinds)[number];
 export type Reminder = {
+  routineId?: string;
   label: string;
   time: string;
   enabled: boolean;
@@ -373,6 +394,7 @@ export type AvatarConfig = {
   background: string;
 };
 export type Options = {
+  pantry?: import("./nutrition").Pantry;
   weekPlan?: string[];
   widgets: string[];
   theme: string;

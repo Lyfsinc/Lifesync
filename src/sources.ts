@@ -88,5 +88,34 @@ export function reconcile(d: Draft, latest: Entry) {
     if (Object.hasOwn(d.after, k)) next[k] = d.after[k];
     else delete next[k];
   }
+  // Meal text, plate quantities and daily nutrients are one editable record.
+  // Choosing either version must never pair a plate with the other version's totals.
+  const linked = [
+    "calories",
+    "protein",
+    "carbs",
+    "fat",
+    "fibre",
+    "breakfast",
+    "lunch",
+    "dinner",
+    "snack",
+    "trayBreakfast",
+    "trayLunch",
+    "trayDinner",
+    "traySnack",
+  ];
+  if (
+    linked.some((k) => d.before[k] !== d.after[k]) &&
+    linked.some((k) => latest[k] !== d.before[k]) &&
+    linked.some((k) => latest[k] !== d.after[k])
+  ) {
+    for (const k of linked) {
+      if (latest[k] === d.after[k]) continue;
+      if (!conflicts.includes(k)) conflicts.push(k);
+      if (Object.hasOwn(d.after, k)) next[k] = d.after[k];
+      else delete next[k];
+    }
+  }
   return { next, conflicts };
 }

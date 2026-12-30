@@ -14,6 +14,9 @@ export const fields: Record<string, string[]> = {
     "snack",
     "calories",
     "protein",
+    "carbs",
+    "fat",
+    "fibre",
     "digestion",
   ],
   "Screen time": ["screen", "work", "screenNote"],
@@ -231,6 +234,12 @@ export function EntryForm({
                   </button>
                 ))}
             </div>
+          )}
+          {group === "Nutrition" && (
+            <small>
+              These are whole-day totals. Edit individual plates from Meals.
+              Changing a meal note here does not recalculate nutrition.
+            </small>
           )}
           {group === "Nutrition" &&
             ["breakfast", "lunch", "dinner", "snack"].some((k) => prev[k]) && (

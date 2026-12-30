@@ -1,6 +1,7 @@
 "use client";
 import { useLang, Language } from "./lang";
-import { Coach, Meals, Explore, spaces } from "./wellness";
+import { FoodSummary, FoodHub, foodRoutes } from "./food";
+import { Coach, Explore, spaces } from "./wellness";
 import { Family, Claims, services } from "./groups";
 import { Settings, ReminderListener, fallbackArt } from "./settings";
 import { applyAppearance, currentAppearance } from "./theme";
@@ -121,6 +122,7 @@ export default function Tracker({
   logout?: string;
 }) {
   const { t: tr } = useLang();
+  const [foodPane, setFoodPane] = useState(0);
   const [settings, O] = useState<Options>(defaults),
     [access, X] = useState<Access>(trial),
     [mailReady, MR] = useState(false),
@@ -210,11 +212,17 @@ export default function Tracker({
   useEffect(() => {
     const route = () => {
       const hash = location.hash.slice(1).replaceAll("%20", " ").toLowerCase();
-      if (spaces.slice(1).some((x) => x.toLowerCase() === hash)) K(nowIST());
+      if (foodRoutes.includes(hash)) setFoodPane(foodRoutes.indexOf(hash));
+      if (
+        spaces.slice(1).some((x) => x.toLowerCase() === hash && x !== "Meals")
+      )
+        K(nowIST());
       tabSet(
-        hash === "settings"
-          ? "Settings"
-          : [...tabs, ...spaces].find((x) => x.toLowerCase() === hash) ||
+        foodRoutes.includes(hash)
+          ? "Meals"
+          : hash === "settings"
+            ? "Settings"
+            : [...tabs, ...spaces].find((x) => x.toLowerCase() === hash) ||
               "Today",
       );
       open(
@@ -319,7 +327,8 @@ export default function Tracker({
   };
   function go(t: string) {
     tabSet(t);
-    if (spaces.includes(t)) K(today);
+    if (spaces.includes(t) && t !== "Meals") K(today);
+    if (t === "Meals") setFoodPane(0);
     location.hash = t.toLowerCase();
     window.scrollTo(0, 0);
   }
@@ -665,7 +674,18 @@ export default function Tracker({
           />
         )}
         {tab === "Meals" && (
-          <Meals key={today} today={today} log={log} busy={busy} save={save} />
+          <FoodHub
+            today={today}
+            day={key}
+            changeDay={setDate}
+            log={log}
+            busy={busy}
+            save={save}
+            initial={foodPane}
+            manual={() => open("Nutrition")}
+            settings={settings}
+            update={saveOptions}
+          />
         )}
         {tab === "Family" && <Family today={today} demo={demo} />}
         {tab === "Rewards" && <Claims demo={demo} />}
@@ -892,6 +912,21 @@ export default function Tracker({
                     </button>
                   )}
                 </div>
+                <FoodSummary
+                  settings={settings}
+                  row={row}
+                  day={key}
+                  open={(i) => {
+                    setFoodPane(i);
+                    tabSet("Meals");
+                    history.pushState(
+                      null,
+                      "",
+                      location.pathname + "#" + foodRoutes[i],
+                    );
+                    window.scrollTo(0, 0);
+                  }}
+                />
                 {insight && pr.mode !== "Lite" && (
                   <div className="card stack">
                     <h3>Patterns in your log</h3>
@@ -915,7 +950,10 @@ export default function Tracker({
                         {Object.entries(row)
                           .filter(
                             ([k]) =>
-                              !k.startsWith("plate") && k !== "coachSession",
+                              !k.startsWith("plate") &&
+                              !k.startsWith("tray") &&
+                              k !== "suppChecks" &&
+                              k !== "coachSession",
                           )
                           .map(([k, v]) => (
                             <div className="between row summaryline" key={k}>
@@ -982,6 +1020,14 @@ export default function Tracker({
                 />
               </label>
             </div>
+            <div className="paint17 historyArt17">
+              <div>
+                <h2>{tr("Journal")}</h2>
+                <p>
+                  {all.length} {tr("days recorded")}
+                </p>
+              </div>
+            </div>
             <div className="card">
               {!all.length && (
                 <div className="stack">
@@ -1018,6 +1064,10 @@ export default function Tracker({
                         log[k].sleep != null
                           ? clock(+log[k].sleep) + " sleep"
                           : "",
+                        log[k].calories != null
+                          ? log[k].calories + " kcal"
+                          : "",
+                        log[k].suppChecks ? tr("Supplements") : "",
                         log[k].water != null ? log[k].water + " ml" : "",
                       ]
                         .filter(Boolean)
@@ -1164,7 +1214,7 @@ export default function Tracker({
           </div>
         )}
         <div className="dashfooter">
-          <a href="/">LifeSync · World 16 · v{version}</a> · India time (IST)
+          <a href="/">LifeSync · World 17 · v{version}</a> · India time (IST)
         </div>
       </main>
       {modal && (

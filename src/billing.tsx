@@ -15,7 +15,7 @@ export function Membership({
       <div className="row between controls">
         <h3 className="row">
           <ShieldCheck size={20} />
-          {demo ? "Sample account" : "World 16 pilot"}
+          {demo ? "Sample account" : "World 17 pilot"}
         </h3>
         <a href="/pricing" className="link">
           View pricing

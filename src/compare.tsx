@@ -101,6 +101,9 @@ export function Compare({
       "screen",
       "calories",
       "protein",
+      "carbs",
+      "fat",
+      "fibre",
       "sleep",
       "work",
       "coffee",
@@ -156,6 +159,20 @@ export function Compare({
         <button className="btn second compact" disabled={!level} onClick={csv}>
           <Download size={17} /> CSV
         </button>
+      </div>
+      <div className="paint17 summitArt17">
+        <div>
+          <h2>
+            {tr(
+              "Progress over time",
+              "காலப்போக்கில் முன்னேற்றம்",
+              "समय के साथ प्रगति",
+            )}
+          </h2>
+          <p>
+            {tr("Compare")} · {tr("Weekly")} / {tr("Monthly")} / {tr("Annual")}
+          </p>
+        </div>
       </div>
       {level < 2 && (
         <a href="/pricing" className="notice">
@@ -315,6 +332,9 @@ export function Compare({
             "screen",
             "calories",
             "protein",
+            "carbs",
+            "fat",
+            "fibre",
             "sleep",
             "work",
             "coffee",

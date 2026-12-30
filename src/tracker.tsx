@@ -175,6 +175,7 @@ export default function Tracker({
     [synced, SY] = useState(""),
     [toast, msg] = useState(""),
     [busy, wait] = useState(false),
+    [syncingLog, setSyncingLog] = useState(false),
     [fatal, fail] = useState(""),
     [alias, A] = useState(""),
     [awards, W] = useState<Prize[]>([]),
@@ -327,6 +328,10 @@ export default function Tracker({
     }
   }
   async function perform(fn: () => Promise<void>) {
+    if (syncingLog) {
+      msg("Sync in progress. Try again in a moment.");
+      return;
+    }
     if (lock.current) return;
     lock.current = true;
     wait(true);
@@ -603,6 +608,12 @@ export default function Tracker({
             uid={uid}
             count={count}
             changed={queued}
+            working={setSyncingLog}
+            applied={(latest, revs) => {
+              revisions.current = revs;
+              store(latest);
+              msg("Offline edits synced");
+            }}
             online={online}
             busy={busy || !!modal || tab === "Settings"}
           />

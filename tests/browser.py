@@ -84,12 +84,15 @@ try:
     press('+250 ml')
     see('1 pending')
     assert me['log'][today]['water'] == 250
+    window_id = p.evaluate("performance.timeOrigin")
     c.set_offline(False)
-    see('Hello, Taylor')
-    p.wait_for_timeout(1550)
+    see('Offline edits synced')
+    assert p.evaluate("performance.timeOrigin") == window_id
     assert me['log'][today]['water'] == 500
     print('offline replay OK', flush=True)
     c.set_offline(True)
+    see("Offline · entries")
+    p.wait_for_function("!navigator.onLine")
     p.reload()
     see("You're offline")
     p.locator('textarea').fill('3333 steps, mood 4')
@@ -97,7 +100,7 @@ try:
     see('Encrypted draft')
     c.set_offline(False)
     see('Hello, Taylor')
-    p.wait_for_timeout(2000)
+    see('Offline edits synced')
     assert me['log'][today]['steps'] == 3333
     print('offline cold start OK', flush=True)
     c.set_offline(True)
@@ -108,7 +111,7 @@ try:
     c.set_offline(False)
     see('Keep online')
     press('Keep online')
-    p.wait_for_timeout(1200)
+    p.locator(".syncBanner").wait_for(state="detached")
     assert me['log'][today]['water'] == 1250
     print('conflict resolution OK', flush=True)
     press('Profile')

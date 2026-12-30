@@ -30,12 +30,12 @@ self.addEventListener("fetch", (e) => {
   ) {
     e.respondWith(
       fetch(e.request).catch(
-        async () => (await caches.match("/index.html")) || Response.error(),
+        async () => (await caches.match("/index.html", { cacheName: CACHE, ignoreVary: true })) || Response.error(),
       ),
     );
   } else if (staticPaths.has(url.pathname) && url.pathname !== "/index.html") {
     e.respondWith(
-      caches.match(e.request).then((hit) => hit || fetch(e.request)),
+      caches.match(url.pathname, { cacheName: CACHE, ignoreVary: true }).then((hit) => hit || fetch(e.request)),
     );
   }
 });

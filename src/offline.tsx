@@ -1,22 +1,27 @@
 import { useState, useEffect } from "react";
 import { CloudOff, CloudUpload } from "lucide-react";
 import { Brand } from "./ui";
-import { nowIST, parseQuick, tidy, metrics, type Entry } from "./model";
+import { nowIST, parseQuick, tidy, metrics, type Log, type Entry } from "./model";
 import { drafts } from "./drafts";
 import { reconcile, type Draft } from "./sources";
 import { api } from "./backend";
 
-export function OfflineCapture() {
+export function OfflineCapture({ resume }: { resume: () => void }) {
   const [text, set] = useState(""),
     [note, N] = useState(""),
     [saving, B] = useState(false);
   const parsed = tidy(parseQuick(text)),
     uid = localStorage.getItem("ls-last-seat");
   useEffect(() => {
-    const refresh = () => location.reload();
+    const refresh = () => {
+      if (saving) return;
+      if (text.trim()) N("Back online. Save the draft to continue without losing your changes.");
+      else resume();
+    };
+    if (navigator.onLine) refresh();
     window.addEventListener("online", refresh);
     return () => window.removeEventListener("online", refresh);
-  }, []);
+  }, [text, saving, resume]);
   return (
     <main className="setup">
       <Brand />
@@ -85,12 +90,16 @@ export function SyncBanner({
   uid,
   count,
   changed,
+  applied,
+  working,
   online,
   busy,
 }: {
   uid: string;
   count: number;
   changed: (n: number) => void;
+  applied: (log: Log, revisions: Record<string, number>) => void;
+  working: (active: boolean) => void;
   online: boolean;
   busy: boolean;
 }) {
@@ -105,7 +114,7 @@ export function SyncBanner({
   async function flush(decision?: "server" | "mine") {
     B(true);
     E("");
-    let refresh = false;
+    working(true);
     try {
       const fresh = await api();
       if (fresh.uid !== uid)
@@ -132,7 +141,8 @@ export function SyncBanner({
           }
         if (JSON.stringify(next) !== JSON.stringify(latest)) {
           const result = await api({ action: "entry", day, data: next, rev });
-          fresh.log[day] = next;
+          if (Object.keys(next).length) fresh.log[day] = next;
+          else delete fresh.log[day];
           fresh.revisions[day] = result.rev;
         }
         const rest = await drafts(uid, (items) => {
@@ -144,20 +154,25 @@ export function SyncBanner({
         C(undefined);
         decision = undefined;
       }
-      refresh = true;
+      const remaining = await drafts(uid);
+      changed(remaining.length);
+      if (!remaining.length) {
+        C(undefined);
+        applied(fresh.log, fresh.revisions);
+      }
     } catch {
       E(
         "Sync paused. Your drafts are still on this device. Retry when connected.",
       );
     } finally {
       B(false);
-      if (refresh) location.reload();
+      working(false);
     }
   }
   useEffect(() => {
     if (online && count > 0 && !busy && !saving && !conflict && !error)
       void flush();
-  }, [online, count, busy]);
+  }, [online, count, busy, saving, error, conflict]);
   useEffect(() => {
     if (!online) E("");
   }, [online]);

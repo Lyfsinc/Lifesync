@@ -295,12 +295,13 @@ function Session() {
 }
 
 export default function Workspace() {
+  const [cold, setCold] = useState(() => path === "/app" && !navigator.onLine);
   return path === "/health/callback" ? (
     <Finish />
   ) : path === "/reset" || path === "/forgot" ? (
     <Recovery />
-  ) : path === "/app" && !navigator.onLine ? (
-    <OfflineCapture />
+  ) : cold ? (
+    <OfflineCapture resume={() => setCold(false)} />
   ) : (
     <Session />
   );
